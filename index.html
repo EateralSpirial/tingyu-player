@@ -1,0 +1,350 @@
+﻿<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel=manifest href="app.webmanifest"><link rel=apple-touch-icon href="apple.png">
+<meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="听屿"><meta name=theme-color content="#233f3b"><title>听屿 · 本地播放器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#385952,transparent 75%),#10191b;color:ivory;font:16px/1.5 system-ui}main,dialog{width:min(100%,490px);padding:22px;margin:auto}main{min-height:100svh;display:flex;flex-direction:column;gap:16px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}button,label{font:inherit;color:inherit;background:#ffffff12;border:0;border-radius:18px;padding:10px 12px;cursor:pointer;white-space:nowrap}button:active{background:#ffffff30}button:disabled{opacity:.35}small,#line,#album{font-size:14px;color:#bdd2cb}#album,h2,.item{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}h2{font-size:21px}
+#art{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 68% 31%,#ffe2a8 0 9%,transparent 9.3%),linear-gradient(#739d94,#efbe93 56%,#497a78 56%,#153d42);height:clamp(200px,39svh,410px);box-shadow:0 16px 40px #0003}
+#art:before,#art:after{content:"";position:absolute;inset:45% -25% -50% 17%;background:#235257;transform:rotate(-18deg);border-radius:38%}#art:after{background:#123238;inset:54% 12% -40% -30%;transform:rotate(21deg)}
+img,#lyrics,#welcome{position:absolute;inset:0;width:100%;height:100%;z-index:1}img{object-fit:cover;background:#132426}#lyrics{overflow:auto;background:#081617ca;text-align:center;padding:0 14px;scrollbar-width:none}#lyrics:before,#lyrics:after{content:"";display:block;height:42%}#lyrics button,#line{display:block;white-space:pre-line;background:none;width:100%;color:#c4d3d0}#lyrics .on,.on{color:#baffd8;font-weight:bold}#lyrics .on{font-size:20px}#welcome{padding:22px;display:flex;flex-direction:column;justify-content:end;align-items:start;background:linear-gradient(transparent,#061b20a6)}
+#line{height:56px;overflow:auto;padding:4px}input{accent-color:#85e7b3}input[type=range]{width:100%;margin:0}nav button{background:none;font-size:21px;padding:8px}#play,.primary{background:#baffd8;color:#133531;font-weight:700}#play{width:68px;height:68px;border-radius:50%;font-size:26px}footer{text-align:center;font-size:14px;margin-top:auto}dialog{color:inherit;background:#1a2c2d;border:none;border-radius:24px;max-height:85svh}dialog::backdrop{background:#0009}.item{flex:1;text-align:left;background:none}.row{border-bottom:1px solid #ffffff15;padding:6px 0}label{display:block;margin:6px 0;white-space:normal;overflow-wrap:anywhere}#msg,#note{color:#ffd6ad;font-size:14px}#actions{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}[hidden]{display:none!important}
+
+main{padding-top:calc(15px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));gap:12px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}footer button{flex:1;padding:11px 6px;font-size:13px}
+#help{background:none;color:#baffd8;padding:6px}#side{display:none}#msg:empty{display:none}
+@media(min-width:740px){
+main{width:min(100%,1120px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:center;padding-inline:5%}
+main>*{grid-column:1}main>header{grid-column:1/-1}
+#side{display:grid;place-items:center;position:relative;grid-column:2;grid-row:2/7;overflow:hidden;background:#10222566;border-radius:28px;color:#b7ccc6}
+#lyrics{background:#142827}#lyrics button{font-size:19px;padding:16px}#lyrics .on{font-size:23px}
+#art{height:clamp(190px,42svh,460px)}
+}
+</style>
+<main>
+<header><b>听屿</b><span id=album>本地播放</span><button id=open>打开文件夹</button></header>
+<aside id=side>选择带同名字幕的音频，点歌词跳转</aside><section id=art><img hidden alt=专辑封面><div id=welcome><h2>把文件夹变成专辑</h2><p>一起选入音频、同名字幕和图片</p><button class=primary id=pick>选择文件</button></div><div hidden id=lyrics></div></section>
+<div><header><h2 id=title>还没有曲目</h2><button id=toggle>歌词</button></header><button id=line>支持 VTT · SRT · LRC</button></div>
+<div><input aria-label=播放进度 type=range id=seek min=0 max=100 value=0 step=.01><header><small id=now>0:00</small><small id=total>0:00</small></header></div>
+<nav><button id=mode style="font-size:14px">顺序</button><button id=prev aria-label=上一首>❚◀</button><button id=play aria-label=播放或暂停>▶</button><button id=next aria-label=下一首>▶❚</button><button id=speed style="font-size:14px">1×</button></nav>
+<footer><button id=files>选文件</button> <button id=photos>封面轮播</button> <button id=queue>列表 0</button><button id=stash>离线专辑</button></footer><header><small id=state>正在准备离线启动…</small><button id=help>安装指南</button></header>
+<div id=msg role=status></div></main>
+<input hidden type=file webkitdirectory multiple id=dir><input hidden type=file multiple id=multi>
+<audio playsinline></audio><dialog><header><h2 id=heading></h2><button id=close>完成</button></header><p id=actions></p><div id=rows></div><p id=note></p></dialog>
+<script>
+// Keep manifest paths relative to the selected folder, including subfolders.
+async function readAlbum(files) {
+  const entries = Array.from(files, file => ({
+    file, path: (file.webkitRelativePath || file.name).replace(/\\/g, '/')
+  }));
+  const first = entries[0]?.path || '';
+  const root = first.slice(0, first.indexOf('/') + 1);
+  const folder = root && entries.every(e => e.path.startsWith(root)) ? root.slice(0, -1) : '';
+  if (folder) for (const e of entries) e.path = e.path.slice(root.length);
+  const collator = new Intl.Collator('zh-CN', { numeric: true });
+  entries.sort((a, b) => collator.compare(a.path, b.path));
+
+  const manifest = entries.find(e => /^manifest\.json$/i.test(e.path));
+  let settings = {};
+  if (manifest) {
+    try {
+      settings = JSON.parse((await manifest.file.text()).replace(/^\uFEFF/, '')) || {};
+    } catch (error) {
+      console.warn('无法读取 manifest.json，使用默认排序', error);
+    }
+  }
+
+  const key = path => path.normalize('NFC').toLowerCase();
+  const stem = path => key(path).replace(/\.[^./]+$/, '');
+  const basename = path => path.slice(path.lastIndexOf('/') + 1);
+  const subtitles = new Map();
+  const loose = new Map();
+  const images = [];
+  const audio = [];
+  // Prefer exact matches, then language-tagged files. Avoid ambiguous cross-folder matches.
+  function register(path, file, rank) {
+    const old = subtitles.get(path);
+    if (!old || rank < old.rank) subtitles.set(path, { file, rank });
+    const name = basename(path);
+    if (!loose.has(name)) loose.set(name, path);
+    else if (loose.get(name) !== path) loose.set(name, null);
+  }
+  for (const e of entries) {
+    const ext = key(e.path).split('.').pop();
+    const rank = ['vtt', 'srt', 'lrc'].indexOf(ext);
+    if (rank >= 0) {
+      const path = stem(e.path);
+      register(path, e.file, rank);
+      const base = path.replace(/[._ -](?:[a-z]{2,3}(?:[-_][a-z]{2,4})*|中文|英文|双语)$/, '');
+      if (base !== path) register(base, e.file, rank + 3);
+    } else if (/^(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm|mp4|aif|aiff|m4b)$/.test(ext)) {
+      audio.push(e);
+    } else if (/^(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/.test(ext)) images.push(e);
+  }
+  const paths = list => Array.isArray(list) ? list.filter(p => typeof p === 'string') : [];
+  const excluded = new Set(paths(settings.excluded));
+  const remaining = new Map(audio.filter(e => !excluded.has(e.path)).map(e => [e.path, e]));
+  const tracks = [];
+  for (const path of [...paths(settings.order), ...remaining.keys()]) {
+    const entry = remaining.get(path);
+    if (!entry) continue;
+    remaining.delete(path);
+    const id = stem(path);
+    const match = subtitles.get(id) || subtitles.get(loose.get(basename(id)));
+    tracks.push({ ...entry, sub: match?.file || null });
+  }
+
+  const art = new Set(images.map(e => e.path));
+  const preferred = images.find(e => /^(cover|folder|front|封面)$/.test(basename(stem(e.path)))) || images[0];
+  let covers = [...new Set(paths(settings.covers).filter(path => art.has(path)))];
+  if (!covers.length && preferred && settings.covers?.length !== 0) covers = [preferred.path];
+  return {
+    name: (typeof settings.name === 'string' && settings.name.trim()) || folder || '本地播放列表',
+    tracks, images, covers, excluded:[...excluded],
+    interval: Number.isFinite(settings.interval) && settings.interval > 0 ? settings.interval : 6
+  };
+}
+// Plain text cues in seconds. Render cue.text with textContent.
+function parseLyrics(text, filename = '') {
+  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const cues = [];
+  const seconds = stamp => stamp.replace(',', '.').split(':')
+    .reduce((total, part) => total * 60 + Number(part), 0);
+  const entities = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', apos: "'", lrm: '\u200e', rlm: '\u200f' };
+  const clean = line => line.replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/?(?:[a-z][^>]*|\d[\d:.,]*)>/gi, '')
+    .replace(/&(amp|lt|gt|nbsp|quot|apos|lrm|rlm);/gi, (_, key) => entities[key.toLowerCase()])
+    .trim();
+  const lrc = /\.lrc$/i.test(filename) || (!filename && /^\s*\[\d+:\d+/m.test(source));
+  if (lrc) {
+    const offset = Number(source.match(/\[offset:\s*([+-]?\d+)\s*\]/i)?.[1] || 0) / 1000;
+    for (const line of source.split('\n')) {
+      const pattern = /\[(\d+:\d{1,2}(?:[.,]\d+)?)\]/g;
+      const words = clean(line.replace(pattern, ''));
+      for (const [, stamp] of line.matchAll(pattern)) {
+        cues.push({ start: Math.max(0, seconds(stamp) - offset), end: Infinity, text: words });
+      }
+    }
+  } else {
+    const timing = /^\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\s*-->\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)(?:\s|$)/;
+    for (const block of source.split(/\n(?:[ \t]*\n)+/)) {
+      if (/^(NOTE|STYLE|REGION)(?:\s|$)/.test(block)) continue;
+      const lines = block.split('\n');
+      const pos = lines.findIndex(line => timing.test(line));
+      if (pos < 0) continue;
+      const [, from, to] = lines[pos].match(timing);
+      cues.push({ start: seconds(from), end: seconds(to), text: clean(lines.slice(pos + 1).join('\n')) });
+    }
+  }
+  const result = [];
+  cues.sort((a, b) => a.start - b.start);
+  for (const cue of cues) {
+    const last = result[result.length - 1];
+    if (lrc && last && last.start < cue.start) last.end = Math.min(last.end, cue.start);
+    if (!cue.text || cue.end <= cue.start) continue;
+    if (last && last.start === cue.start && last.end === cue.end) last.text += '\n' + cue.text;
+    else result.push(cue);
+  }
+  return result;
+}
+const $=id=>document.getElementById(id), a=document.querySelector('audio'), pic=document.querySelector('img'), d=document.querySelector('dialog'), l=$('lyrics')
+let b,q=[],track,cues=[],active=-1,rate=1,mode=0,timer,view
+const say=t=>$('msg').textContent=t
+$('pick').onclick=$('files').onclick=()=>$('multi').click()
+$('open').onclick=()=>$('webkitdirectory' in $('dir')?'dir':'multi').click()
+for(const input of [$('dir'),$('multi')]) input.onchange=async()=>{
+ const files=[...input.files];input.value=''
+ const data=await readAlbum(files)
+ if(!data.tracks.length)return say('没有找到可播放的音频，请重新选择')
+ mount(data)
+}
+function mount(data){
+ b=data;q=b.tracks;$('welcome').hidden=true;$('album').textContent=b.name
+ slides();select(q[0],false)
+}
+function slides(){
+ clearInterval(timer)
+ let i=0
+ function show(){
+ URL.revokeObjectURL(pic.src);pic.hidden=!b.covers.length
+ if(!pic.hidden)pic.src=URL.createObjectURL(b.images.find(x=>x.path===b.covers[i++%b.covers.length]).file)
+ }
+ show();if(b.covers.length>1)timer=setInterval(show,b.interval*1000)
+}
+pic.onerror=()=>{pic.hidden=true;say('图片读取失败，请试用 JPG 或 PNG')}
+const play=()=>a.play().catch(e=>{if(e.name==='NotAllowedError')say('点播放继续')})
+function count(){$('queue').textContent='列表 '+(q.indexOf(track)+1)+'/'+q.length}
+async function select(t,start=true){
+ if(!t)return
+ track=t;count();say('');$('title').textContent=t.file.name.replace(/\.[^.]+$/,'')
+ URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(t.file);a.playbackRate=rate
+ if(start)play()
+ cues=[];active=-1;l.replaceChildren();$('line').textContent='暂无同名字幕';$('toggle').disabled=true
+ if(!t.sub){l.hidden=true;$('toggle').textContent='歌词';return}
+ const text=await t.sub.text()
+ if(track!==t)return
+ cues=parseLyrics(text,t.sub.name)
+ if(!cues.length){l.hidden=true;$('toggle').textContent='歌词';$('line').textContent='没有可用时间轴';return}
+ if(matchMedia('(min-width:740px)').matches){l.hidden=false;$('toggle').textContent='收起歌词'}
+ $('toggle').disabled=false;$('line').textContent='♪'
+ for(const c of cues)button(l,c.text,()=>{a.currentTime=c.start;play();sync()})
+ l.scrollTop=0;sync()
+}
+function step(n){select(q[(q.indexOf(track)+n+q.length)%q.length])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('play').onclick=()=>track?(a.paused?play():a.pause()):$('open').click()
+a.onplay=()=>{$('play').textContent='Ⅱ';say('')}
+a.onpause=()=>$('play').textContent='▶'
+a.onerror=()=>say('无法播放该文件，请检查编码或切换到下一首')
+a.onended=()=>{if(mode===2)select(track);else if(mode||track!==q.at(-1))step(1)}
+$('mode').onclick=()=>$('mode').textContent=['顺序','循环','单曲'][mode=(mode+1)%3]
+$('speed').onclick=()=>{const r=[1,1.25,1.5,2,.75];a.playbackRate=rate=r[(r.indexOf(rate)+1)%r.length];$('speed').textContent=rate+'×'}
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+function center(){const el=l.children[active];if(el&&!l.hidden)l.scrollTo({top:el.offsetTop-(l.clientHeight-el.offsetHeight)/2,behavior:'smooth'})}
+function sync(){
+ const t=a.currentTime
+ $('now').textContent=clock(t);$('total').textContent=clock(a.duration||0);$('seek').value=t/(a.duration||1)*100
+ const i=cues.findIndex(c=>c.start<=t&&t<c.end)
+ if(i===active)return
+ l.children[active]?.classList.remove('on');active=i;l.children[i]?.classList.add('on')
+ $('line').textContent=cues[i]?.text||'♪';center()
+}
+a.ontimeupdate=a.onloadedmetadata=sync
+$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value*a.duration/100}
+$('toggle').onclick=$('line').onclick=()=>{if(cues.length){l.hidden=!l.hidden;$('toggle').textContent=l.hidden?'歌词':'封面';center()}}
+function button(parent,text,fn,cls=''){
+ const el=document.createElement('button');el.textContent=text;el.onclick=fn;el.className=cls;parent.append(el);return el
+}
+$('close').onclick=()=>d.close()
+$('queue').onclick=()=>panel('播放列表')
+$('photos').onclick=()=>panel('封面轮播')
+function panel(name){
+ if(!b)return $('open').click()
+ view=name;$('heading').textContent=name
+ const actions=$('actions'),rows=$('rows')
+ actions.replaceChildren();rows.replaceChildren()
+ $('note').textContent='将 manifest.json 保存到音频文件夹根目录，下次打开自动读取。'
+ if(name==='播放列表'){
+ button(actions,'一键倒序',()=>{q.reverse();panel(name)})
+ const draw=()=>{
+ rows.replaceChildren();count()
+ q.forEach((t,i)=>{
+ const row=document.createElement('div');row.className='row';rows.append(row)
+ button(row,(i+1)+'  '+t.path,()=>{d.close();select(t)},'item'+(t===track?' on':''))
+ for(const n of [-1,1])button(row,n<0?'↑':'↓',()=>{[q[i],q[i+n]]=[q[i+n],q[i]];draw()}).disabled=!q[i+n]
+ button(row,'−',()=>{q.splice(i,1);b.excluded.push(t.path);if(t===track)select(q[i]||q[0],!a.paused);draw()}).disabled=q.length===1
+ })
+ }
+ draw()
+ }else{
+ const sec=document.createElement('input');sec.type='number';sec.min=1;sec.value=b.interval;sec.style.width='60px'
+ sec.onchange=()=>{sec.value=b.interval=Math.max(1,+sec.value);slides()}
+ rows.append('每 ',sec,' 秒换图 · 勾选顺序即轮播顺序')
+ if(!b.images.length)rows.append('（未导入图片）')
+ for(const im of b.images){
+ const label=document.createElement('label'),box=document.createElement('input')
+ box.type='checkbox';box.checked=b.covers.includes(im.path)
+ box.onchange=()=>{b.covers=b.covers.filter(p=>p!==im.path);if(box.checked)b.covers.push(im.path);slides()}
+ label.append(box,' '+im.path);rows.append(label)
+ }
+ }
+ if(window.showSaveFilePicker)button(actions,'保存清单',()=>save(true),'primary')
+ button(actions,'下载清单',()=>save(false))
+ if(!d.open)d.showModal()
+}
+async function save(native){
+ const blob=new Blob([JSON.stringify({name:b.name,order:q.map(t=>t.path),excluded:b.excluded,covers:b.covers,interval:b.interval},null,2)],{type:'application/json'})
+ const filename='manifest.json'
+ try{
+ if(native){
+ const handle=await showSaveFilePicker({suggestedName:filename})
+ const writer=await handle.createWritable();await writer.write(blob);await writer.close()
+ $('note').textContent='已保存 '+handle.name
+ }else{
+ const link=document.createElement('a');link.download=filename;link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ }catch(e){if(e.name!=='AbortError')$('note').textContent='保存失败，请用下载清单'}
+}
+;(()=>{
+ const stash=$('stash')
+ if(location.protocol==='file:'){
+   stash.onclick=()=>say('请用 Safari 打开 HTTPS 网址并添加到主屏幕，再从桌面启动保存离线专辑。')
+   return
+ }
+ let db,saved
+ function access(action){
+   return new Promise((resolve,reject)=>{
+     const tx=db.transaction('albums',action==='get'?'readonly':'readwrite')
+     const store=tx.objectStore('albums')
+     const req=action==='put'?store.put(b,'current'):store[action]('current')
+     tx.oncomplete=()=>resolve(req.result)
+     tx.onabort=()=>reject(tx.error)
+   })
+ }
+ async function update(remove){
+   if(remove&&!confirm('删除离线副本「'+saved+'」？原始文件将保留。'))return
+   d.close()
+   stash.disabled=true
+   say(remove?'正在删除离线副本…':'正在保存到本机，请保持应用打开…')
+   try{
+     const name=b?.name
+     await access(remove?'delete':'put')
+     saved=remove?null:name
+     say(remove?'已移除离线副本':'已保存「'+saved+'」。下次启动会自动打开。')
+     if(!remove)navigator.storage?.persist?.().catch(()=>{})
+   }catch(err){
+     say(err.name==='QuotaExceededError'?'本机存储空间不足，请释放空间后重试。':'操作失败，请确认文件仍可读取，或重新选择本地文件。')
+   }finally{stash.disabled=false}
+ }
+ stash.onclick=()=>{
+   if(!db)return say('无法访问离线存储，请用普通浏览窗口重试。')
+   $('heading').textContent='离线专辑'
+   $('actions').replaceChildren()
+   $('rows').textContent=saved?'本机已保存「'+saved+'」':'本机还没有离线专辑'
+   $('note').textContent='本机保留一张专辑，包括音频、字幕、图片和当前排序。修改后请重新保存。清理网站数据会移除离线副本，请保留原文件。'
+   if(b){
+     const files=[...b.images,...q].flatMap(x=>[x.file,x.sub]).filter(Boolean)
+     const mb=([...new Set(files)].reduce((n,f)=>n+f.size,0)/1048576).toFixed(1)
+     $('rows').append(document.createElement('br'),'当前「'+b.name+'」 · '+q.length+' 首 · '+mb+' MB')
+     button($('actions'),saved?'替换离线专辑':'保存到本机',()=>update(false),'primary')
+   }else button($('actions'),'选择文件',()=>{d.close();$('files').click()})
+   if(saved)button($('actions'),'移除副本',()=>update(true))
+   d.showModal()
+ }
+ async function restore(){
+   stash.disabled=true
+   try{
+     db=await new Promise((resolve,reject)=>{
+       const req=indexedDB.open('tingyu-media',1)
+       req.onupgradeneeded=()=>req.result.createObjectStore('albums')
+       req.onsuccess=()=>resolve(req.result)
+       req.onerror=()=>reject(req.error)
+     })
+     const data=await access('get')
+     saved=data?.name
+     if(data&&!b)mount(data)
+   }catch{say('无法恢复离线专辑，可以重新选择本地文件。')}
+   finally{stash.disabled=false}
+ }
+ restore()
+})()
+;(()=>{
+ const state=$('state')
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>state.textContent='应用可离线启动').catch(()=>state.textContent='离线准备失败，请联网重试')
+ }else state.textContent='安装需要 HTTPS 网址'
+ const wide=matchMedia('(min-width:740px)')
+ function layout(){
+ if(wide.matches)$('side').append(l)
+ else $('art').append(l)
+ center()
+ }
+ wide.addEventListener('change',layout);layout()
+ $('help').onclick=()=>{
+ $('heading').textContent='安装到主屏幕'
+ $('actions').replaceChildren()
+ $('rows').textContent='在 iPhone 或 iPad 上用 Safari 打开本站，点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启，再点「添加」。'
+ $('note').textContent='首次从主屏幕联网打开，等待显示「应用可离线启动」。选择音频、歌词和图片后，点「离线专辑」保存到本机。'
+ d.showModal()
+ }
+})()
+</script></html>
