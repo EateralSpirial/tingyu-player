@@ -26,7 +26,7 @@ main>*{grid-column:1}main>header{grid-column:1/-1}
 <div><header><h2 id=title>还没有曲目</h2><button id=toggle>歌词</button></header><button id=line>支持 VTT · SRT · LRC</button></div>
 <div><input aria-label=播放进度 type=range id=seek min=0 max=100 value=0 step=.01><header><small id=now>0:00</small><small id=total>0:00</small></header></div>
 <nav><button id=mode style="font-size:14px">顺序</button><button id=prev aria-label=上一首>❚◀</button><button id=play aria-label=播放或暂停>▶</button><button id=next aria-label=下一首>▶❚</button><button id=speed style="font-size:14px">1×</button></nav>
-<footer><button id=files>选文件</button> <button id=photos>封面轮播</button> <button id=queue>列表 0</button><button id=stash>离线专辑</button></footer><header><small id=state>正在准备离线启动…</small><button id=help>安装指南</button></header>
+<footer><button id=files>导入</button> <button id=photos>封面轮播</button> <button id=queue>列表 0</button><button id=stash>我的专辑</button></footer><header><small id=state>正在准备离线启动…</small><button id=help>安装指南</button></header>
 <div id=msg role=status></div></main>
 <input hidden type=file webkitdirectory multiple id=dir><input hidden type=file multiple id=multi>
 <audio playsinline></audio><dialog><header><h2 id=heading></h2><button id=close>完成</button></header><p id=actions></p><div id=rows></div><p id=note></p></dialog>
@@ -155,7 +155,7 @@ for(const input of [$('dir'),$('multi')]) input.onchange=async()=>{
  const files=[...input.files];input.value=''
  const data=await readAlbum(files)
  if(!data.tracks.length)return say('没有找到可播放的音频，请重新选择')
- mount(data)
+ await importAlbum(data)
 }
 function mount(data){
  b=data;q=b.tracks;$('welcome').hidden=true;$('album').textContent=b.name
@@ -222,33 +222,33 @@ function panel(name){
  view=name;$('heading').textContent=name
  const actions=$('actions'),rows=$('rows')
  actions.replaceChildren();rows.replaceChildren()
- $('note').textContent='将 manifest.json 保存到音频文件夹根目录，下次打开自动读取。'
+ $('note').textContent='修改自动保存到本机。仅在需要跨设备复制时导出清单。'
  if(name==='播放列表'){
- button(actions,'一键倒序',()=>{q.reverse();panel(name)})
+ button(actions,'一键倒序',()=>{q.reverse();changed();panel(name)})
  const draw=()=>{
  rows.replaceChildren();count()
  q.forEach((t,i)=>{
  const row=document.createElement('div');row.className='row';rows.append(row)
  button(row,(i+1)+'  '+t.path,()=>{d.close();select(t)},'item'+(t===track?' on':''))
- for(const n of [-1,1])button(row,n<0?'↑':'↓',()=>{[q[i],q[i+n]]=[q[i+n],q[i]];draw()}).disabled=!q[i+n]
- button(row,'−',()=>{q.splice(i,1);b.excluded.push(t.path);if(t===track)select(q[i]||q[0],!a.paused);draw()}).disabled=q.length===1
+ for(const n of [-1,1])button(row,n<0?'↑':'↓',()=>{[q[i],q[i+n]]=[q[i+n],q[i]];changed();draw()}).disabled=!q[i+n]
+ button(row,'−',()=>{q.splice(i,1);b.excluded.push(t.path);if(t===track)select(q[i]||q[0],!a.paused);changed();draw()}).disabled=q.length===1
  })
  }
  draw()
  }else{
  const sec=document.createElement('input');sec.type='number';sec.min=1;sec.value=b.interval;sec.style.width='60px'
- sec.onchange=()=>{sec.value=b.interval=Math.max(1,+sec.value);slides()}
+ sec.onchange=()=>{sec.value=b.interval=Math.max(1,+sec.value);slides();changed()}
  rows.append('每 ',sec,' 秒换图 · 勾选顺序即轮播顺序')
  if(!b.images.length)rows.append('（未导入图片）')
  for(const im of b.images){
  const label=document.createElement('label'),box=document.createElement('input')
  box.type='checkbox';box.checked=b.covers.includes(im.path)
- box.onchange=()=>{b.covers=b.covers.filter(p=>p!==im.path);if(box.checked)b.covers.push(im.path);slides()}
+ box.onchange=()=>{b.covers=b.covers.filter(p=>p!==im.path);if(box.checked)b.covers.push(im.path);slides();changed()}
  label.append(box,' '+im.path);rows.append(label)
  }
  }
  if(window.showSaveFilePicker)button(actions,'保存清单',()=>save(true),'primary')
- button(actions,'下载清单',()=>save(false))
+ button(actions,'导出清单',()=>save(false))
  if(!d.open)d.showModal()
 }
 async function save(native){
@@ -262,71 +262,131 @@ async function save(native){
  }else{
  const link=document.createElement('a');link.download=filename;link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
- }catch(e){if(e.name!=='AbortError')$('note').textContent='保存失败，请用下载清单'}
+ }catch(e){if(e.name!=='AbortError')$('note').textContent='保存失败，请用导出清单'}
 }
-;(()=>{
- const stash=$('stash')
- if(location.protocol==='file:'){
-   stash.onclick=()=>say('请用 Safari 打开 HTTPS 网址并添加到主屏幕，再从桌面启动保存离线专辑。')
-   return
+const stash=$('stash')
+let db,albumId,entries=new Map(),busy=false
+function transaction(stores,write,run){
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction(stores,write?'readwrite':'readonly')
+ tx.onabort=()=>reject(tx.error)
+ try{
+ const req=run(...stores.map(s=>tx.objectStore(s)))
+ tx.oncomplete=()=>resolve(req?.result)
+ }catch(e){tx.abort();reject(e)}
+ })
+}
+const getRecord=(store,key)=>transaction([store],false,s=>s.get(key))
+function metadata(data,id){
+ return {id,name:data.name,indices:data.tracks.map(t=>t.slot),excluded:data.excluded,covers:data.covers,interval:data.interval,updated:Date.now()}
+}
+function indexTracks(data){data.tracks.forEach((t,i)=>t.slot=i)}
+function remember(m,media){
+ const names=['catalog','prefs']
+ if(media)names.push('albums')
+ const done=transaction(names,true,(cat,prefs,albums)=>{
+ cat.put(m,m.id);prefs.put(m.id,'last')
+ if(media)albums.put(media,m.id)
+ })
+ return done.then(()=>entries.set(m.id,m))
+}
+function report(message){
+ say(message)
+ if(d.open)$('note').textContent=message
+}
+function changed(){
+ if(!albumId)return report('仅本次有效，请在「专辑」中重试保存。')
+ const m=metadata(b,albumId)
+ remember(m).then(()=>{if(d.open)$('note').textContent='已自动保存到本机'}).catch(()=>report('设置保存失败，请检查剩余空间。'))
+}
+function lock(value){
+ busy=value
+ for(const id of ['open','files','pick','stash','queue','photos'])$(id).disabled=value
+}
+async function importAlbum(data){
+ await ready
+ indexTracks(data)
+ const id=crypto.randomUUID?.()||String(Date.now())
+ if(data.name==='本地播放列表')data.name=data.tracks[0].file.name.replace(/\.[^.]+$/,'')
+ lock(true);say('正在保存专辑，请保持应用打开…')
+ try{
+ await remember(metadata(data,id),data)
+ albumId=id
+ navigator.storage?.persist?.().catch(()=>{})
+ }catch{albumId=null}
+ mount(data)
+ say(albumId?'已存入「我的专辑」，修改会自动保存。':'当前仅临时播放，无法保存。请检查可用空间或浏览器权限。')
+ lock(false)
+}
+async function openAlbum(id){
+ lock(true)
+ try{
+ const data=await getRecord('albums',id),m=entries.get(id)
+ indexTracks(data)
+ const tracks=m.indices.map(i=>data.tracks[i])
+ albumId=id
+ mount({...data,...m,tracks})
+ await transaction(['prefs'],true,s=>s.put(id,'last'))
+ }catch{say('专辑读取失败，请重新打开。')}
+ finally{lock(false)}
+}
+function shelf(){
+ $('heading').textContent='我的专辑 · '+entries.size
+ const actions=$('actions'),rows=$('rows')
+ actions.replaceChildren();rows.replaceChildren()
+ $('note').textContent='每次导入新建一张专辑。清单和媒体保存在本机，清除网站数据会删除副本。'
+ button(actions,'＋ 选文件',()=>{d.close();$('files').click()},'primary')
+ button(actions,'导入文件夹',()=>{d.close();$('open').click()})
+ if(b&&!albumId)button(actions,'重试保存',()=>{d.close();importAlbum(b)})
+ for(const m of [...entries.values()].sort((a,b)=>b.updated-a.updated)){
+ const row=document.createElement('div');row.className='row';rows.append(row)
+ button(row,m.name+' · '+m.indices.length+' 首',()=>{d.close();if(albumId!==m.id)openAlbum(m.id)},'item'+(albumId===m.id?' on':''))
+ button(row,'改名',async()=>{
+ const name=prompt('专辑名称',m.name)?.trim()
+ if(!name)return
+ const next={...m,name}
+ await transaction(['catalog'],true,s=>s.put(next,m.id))
+ entries.set(m.id,next)
+ if(albumId===m.id)$('album').textContent=b.name=name
+ shelf()
+ })
+ button(row,'删除',async()=>{
+ if(!confirm('从本机删除「'+m.name+'」及其内部清单？原始文件不受影响。'))return
+ await transaction(['catalog','albums'],true,(c,s)=>{c.delete(m.id);s.delete(m.id)})
+ entries.delete(m.id)
+ if(albumId===m.id){location.reload();return}
+ shelf()
+ })
  }
- let db,saved
- function access(action){
-   return new Promise((resolve,reject)=>{
-     const tx=db.transaction('albums',action==='get'?'readonly':'readwrite')
-     const store=tx.objectStore('albums')
-     const req=action==='put'?store.put(b,'current'):store[action]('current')
-     tx.oncomplete=()=>resolve(req.result)
-     tx.onabort=()=>reject(tx.error)
-   })
+ if(!entries.size)rows.textContent='一起选入音频、同名字幕和封面图片，创建第一张专辑。'
+ if(!d.open)d.showModal()
+}
+stash.onclick=shelf
+async function initLibrary(){
+ lock(true)
+ try{
+ db=await new Promise((resolve,reject)=>{
+ const req=indexedDB.open('tingyu-media',2)
+ req.onupgradeneeded=()=>{
+ for(const name of ['albums','catalog','prefs'])if(!req.result.objectStoreNames.contains(name))req.result.createObjectStore(name)
  }
- async function update(remove){
-   if(remove&&!confirm('删除离线副本「'+saved+'」？原始文件将保留。'))return
-   d.close()
-   stash.disabled=true
-   say(remove?'正在删除离线副本…':'正在保存到本机，请保持应用打开…')
-   try{
-     const name=b?.name
-     await access(remove?'delete':'put')
-     saved=remove?null:name
-     say(remove?'已移除离线副本':'已保存「'+saved+'」。下次启动会自动打开。')
-     if(!remove)navigator.storage?.persist?.().catch(()=>{})
-   }catch(err){
-     say(err.name==='QuotaExceededError'?'本机存储空间不足，请释放空间后重试。':'操作失败，请确认文件仍可读取，或重新选择本地文件。')
-   }finally{stash.disabled=false}
+ req.onblocked=()=>say('请关闭其他听屿窗口以完成升级。')
+ req.onsuccess=()=>resolve(req.result)
+ req.onerror=()=>reject(req.error)
+ })
+ db.onversionchange=()=>db.close()
+ const list=await transaction(['catalog'],false,s=>s.getAll())
+ for(const m of list)entries.set(m.id,m)
+ if(!entries.has('current')){
+ const old=await getRecord('albums','current')
+ if(old){indexTracks(old);await remember(metadata(old,'current'))}
  }
- stash.onclick=()=>{
-   if(!db)return say('无法访问离线存储，请用普通浏览窗口重试。')
-   $('heading').textContent='离线专辑'
-   $('actions').replaceChildren()
-   $('rows').textContent=saved?'本机已保存「'+saved+'」':'本机还没有离线专辑'
-   $('note').textContent='本机保留一张专辑，包括音频、字幕、图片和当前排序。修改后请重新保存。清理网站数据会移除离线副本，请保留原文件。'
-   if(b){
-     const files=[...b.images,...q].flatMap(x=>[x.file,x.sub]).filter(Boolean)
-     const mb=([...new Set(files)].reduce((n,f)=>n+f.size,0)/1048576).toFixed(1)
-     $('rows').append(document.createElement('br'),'当前「'+b.name+'」 · '+q.length+' 首 · '+mb+' MB')
-     button($('actions'),saved?'替换离线专辑':'保存到本机',()=>update(false),'primary')
-   }else button($('actions'),'选择文件',()=>{d.close();$('files').click()})
-   if(saved)button($('actions'),'移除副本',()=>update(true))
-   d.showModal()
- }
- async function restore(){
-   stash.disabled=true
-   try{
-     db=await new Promise((resolve,reject)=>{
-       const req=indexedDB.open('tingyu-media',1)
-       req.onupgradeneeded=()=>req.result.createObjectStore('albums')
-       req.onsuccess=()=>resolve(req.result)
-       req.onerror=()=>reject(req.error)
-     })
-     const data=await access('get')
-     saved=data?.name
-     if(data&&!b)mount(data)
-   }catch{say('无法恢复离线专辑，可以重新选择本地文件。')}
-   finally{stash.disabled=false}
- }
- restore()
-})()
+ const id=await getRecord('prefs','last')
+ if(entries.size)await openAlbum(entries.has(id)?id:entries.keys().next().value)
+ }catch{say('本机专辑库不可用，可以临时播放。')}
+ finally{lock(false)}
+}
+const ready=initLibrary()
 ;(()=>{
  const state=$('state')
  if('serviceWorker' in navigator&&location.protocol!=='file:'){
@@ -343,7 +403,7 @@ async function save(native){
  $('heading').textContent='安装到主屏幕'
  $('actions').replaceChildren()
  $('rows').textContent='在 iPhone 或 iPad 上用 Safari 打开本站，点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启，再点「添加」。'
- $('note').textContent='首次从主屏幕联网打开，等待显示「应用可离线启动」。选择音频、歌词和图片后，点「离线专辑」保存到本机。'
+ $('note').textContent='首次从主屏幕联网打开，等待显示「应用可离线启动」。选择音频、歌词和图片后，自动存入「我的专辑」，以后可直接切换。'
  d.showModal()
  }
 })()

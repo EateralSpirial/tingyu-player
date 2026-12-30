@@ -1,4 +1,4 @@
-const prefix='tingyu:'+self.registration.scope+':',version=prefix+'1'
+﻿const prefix='tingyu:'+self.registration.scope+':',version=prefix+'2'
 const files=['index.html','app.webmanifest','icon192.png','icon512.png','apple.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
