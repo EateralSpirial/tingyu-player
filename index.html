@@ -941,6 +941,21 @@ textarea {
     width: 32svh;
   }
 }
+
+#updateStatus {
+  margin: 0 0 20px;
+}
+#check {
+  color: var(--accent);
+  font-size: 13px;
+}
+#check.on {
+  background: var(--glass);
+  font-weight: 600;
+}
+#actions:has([data-update]) {
+  justify-content: space-between;
+}
 </style>
 </head>
 <body>
@@ -1148,7 +1163,7 @@ SOFTWARE.
 <button id="storage" data-page="space" data-icon="hard-drive">存储</button>
 <button id="theme" data-page="appearance" data-icon="palette">外观</button>
 </nav>
-<div class="tools"><button id="help" class="plain" aria-label="离线和安装指南" data-icon="circle-help"></button>
+<div class="tools"><button id="help" class="plain" aria-label="更新与安装指南" data-icon="circle-help"></button>
 <button class="primary" id="files" data-icon="plus">导入</button></div>
 </header>
 <main>
@@ -1214,7 +1229,7 @@ SOFTWARE.
 <button id="miniPlay" aria-label="播放" class="plain" data-icon="play"></button>
 <button id="miniNext" aria-label="下一首" class="plain" data-icon="skip-forward"></button>
 </div>
-<footer><button id="state" class="plain" data-icon="cloud-check">准备离线启动…</button></footer>
+<footer><button id="state" class="plain" data-icon="cloud-check">准备离线启动…</button><button id="check" data-update class="plain" data-icon="refresh-cw">检查更新</button></footer>
 </div>
 <audio playsinline></audio>
 <input hidden type="file" webkitdirectory multiple id="dir"><input hidden type="file" multiple id="multi">
@@ -2571,6 +2586,130 @@ $('persist').onclick = async () => {
   usage()
 }
 
+// The UI can stay open while a newer offline bundle takes control.
+const build = '5b39ddd9e286'
+const release = '3.1'
+const sw = navigator.serviceWorker
+let registration,
+  checking = false,
+  downloaded = null
+let statusText = '新版会自动下载。更新沿用本机专辑和设置，无需卸载。'
+
+function updateUI(status = statusText) {
+  statusText = status
+  const text = downloaded ? '重启使用 ' + downloaded.release : checking ? '正在检查…' : '检查更新'
+  for (const btn of document.querySelectorAll('[data-update]')) {
+    caption(btn, text, downloaded ? 'rotate-ccw' : 'refresh-cw')
+    btn.disabled = checking && !downloaded
+    btn.classList.toggle('on', !!downloaded)
+  }
+  if ($('updateStatus')) $('updateStatus').textContent = status
+}
+function announce(status) {
+  updateUI(status)
+  if (!$('updateStatus')) say(status, 4200)
+}
+function getVersion(worker) {
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel()
+    const timer = setTimeout(() => {
+      channel.port1.close()
+      reject(new Error('版本查询超时'))
+    }, 5000)
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer)
+      channel.port1.close()
+      resolve(event.data)
+    }
+    worker.postMessage('tingyu-version', [channel.port2])
+  })
+}
+async function detectUpdate() {
+  const controller = sw.controller
+  if (!controller) return false
+  const latest = await getVersion(controller)
+  if (controller !== sw.controller) return detectUpdate()
+  if (latest.build === build) return false
+  if (downloaded?.build !== latest.build) {
+    downloaded = latest
+    announce('听屿 ' + latest.release + ' 已下载。可稍后重启，当前播放不会中断。')
+  }
+  return true
+}
+function waitForActivation(worker) {
+  return new Promise((resolve, reject) => {
+    function changed() {
+      if (!['activated', 'redundant'].includes(worker.state)) return
+      worker.removeEventListener('statechange', changed)
+      if (worker.state === 'activated') resolve()
+      else reject(new Error('更新未完成'))
+    }
+    worker.addEventListener('statechange', changed)
+    changed()
+  })
+}
+function registerApp() {
+  return sw.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    registration = reg
+    const installing = reg.installing
+    installing?.addEventListener('statechange', () => {
+      if (installing.state === 'redundant' && !reg.active)
+        caption($('state'), '离线准备失败，请联网重试', 'circle-help')
+    })
+    return reg
+  })
+}
+async function checkUpdate() {
+  if (downloaded) {
+    if ([...entries.values()].some((m) => m.temp)) {
+      announce('还有临时专辑，请先在「编辑专辑」里重试保存，再重启。')
+      return
+    }
+    location.reload()
+    return
+  }
+  if (checking) return
+  checking = true
+  updateUI('正在检查新版，发现更新后将自动下载。')
+  try {
+    if (!navigator.onLine) throw new Error('offline')
+    const reg = registration || (await registerApp())
+    await reg.update()
+    const worker = reg.installing || reg.waiting || reg.active
+    if (worker && worker.state !== 'activated') {
+      announce('正在下载更新，请保持联网…')
+      await waitForActivation(worker)
+    }
+    if (!sw.controller) throw new Error('尚未接管')
+    if (!(await detectUpdate())) announce('听屿 ' + release + ' 已是最新版本。')
+  } catch {
+    if (!downloaded)
+      announce(
+        navigator.onLine ? '更新未完成，请稍后再试。仍可使用当前版本。' : '当前离线，请联网后再检查更新。',
+      )
+  } finally {
+    checking = false
+    updateUI()
+  }
+}
+function startUpdates() {
+  if (!sw || location.protocol === 'file:') {
+    $('check').hidden = true
+    caption($('state'), '请通过 HTTPS 安装', 'circle-help')
+    return
+  }
+  $('check').onclick = checkUpdate
+  function active() {
+    caption($('state'), '应用可离线启动', 'cloud-check')
+    detectUpdate().catch(() => {})
+  }
+  sw.addEventListener('controllerchange', active)
+  registerApp()
+    .then(() => sw.ready)
+    .then(active)
+    .catch(() => caption($('state'), '离线准备失败，请联网重试', 'circle-help'))
+}
+
 const palettes = [
   ['云母', '#4153b4', '#e6f0ff', 'url("pearl-bg.png") center/100% 100%'],
   ['晴湾', '#046690', '#d4f6ff', 'linear-gradient(138deg,#abf0fa,#f1fbff 45%,#b8d6ff)'],
@@ -2652,7 +2791,14 @@ $('blur').oninput = (e) => {
 }
 $('blur').onchange = () => savePreference('appearance', appearance)
 function installHelp() {
-  sheet('离线和安装指南', '听屿 · 3.0　媒体与外观设置只保存在当前设备。')
+  sheet('更新与安装指南', '本机媒体与外观设置由当前设备保存。')
+  node(actions, 'b', '听屿 ' + release)
+  if (!$('check').hidden) {
+    const btn = button(actions, '检查更新', checkUpdate, 'primary')
+    btn.dataset.update = ''
+    node(rows, 'p', statusText, 'hint').id = 'updateStatus'
+    updateUI()
+  }
   node(rows, 'h3', 'iPhone 与 iPad')
   node(
     rows,
@@ -2669,20 +2815,7 @@ function installHelp() {
   node(rows, 'p', '在专辑封面下点「⋯」可以追加文件、更改字幕和管理副本。', 'hint')
 }
 $('help').onclick = $('state').onclick = installHelp
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker
-    .register('./sw.js', { updateViaCache: 'none' })
-    .then((reg) => {
-      const installing = reg.installing
-      installing?.addEventListener('statechange', () => {
-        if (installing.state === 'redundant' && !reg.active)
-          caption($('state'), '离线准备失败，请检查可用空间', 'circle-help')
-      })
-      return navigator.serviceWorker.ready
-    })
-    .then(() => caption($('state'), '应用可离线启动', 'cloud-check'))
-    .catch(() => caption($('state'), '离线准备失败，请联网重试', 'circle-help'))
-} else caption($('state'), '请通过 HTTPS 安装', 'circle-help')
+startUpdates()
 applyTheme()
 page('library')
 const ready = work(async () => {

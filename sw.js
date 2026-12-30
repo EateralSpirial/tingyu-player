@@ -1,4 +1,4 @@
-const prefix='tingyu:'+self.registration.scope+':',version=prefix+'e1de0b911cc5'
+const prefix='tingyu:'+self.registration.scope+':',version=prefix+'5b39ddd9e286'
 const files=["index.html", "app.webmanifest", "star180.png", "star192.png", "star512.png", "pearl-bg.png"]
 const base=self.registration.scope
 // On engines without writable Cache Storage, persist the same small app shell in IndexedDB.
@@ -17,17 +17,24 @@ function shell(data){
  }
  })
 }
+self.addEventListener('message',event=>{
+ if(event.data==='tingyu-version')event.ports[0]?.postMessage({release:'3.1',build:'5b39ddd9e286'})
+})
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const requests=files.map(path=>new Request(new URL(path,base),{cache:'reload'}))
+ // Keep the old worker active unless all files and the matching page are available.
+ const data=await Promise.all(files.map(async path=>{
+   const url=new URL(path,base)
+   url.searchParams.set('build','5b39ddd9e286')
+   const r=await fetch(url,{cache:'no-store'})
+   if(!r.ok)throw Error('Offline resource missing')
+   const body=await r.arrayBuffer()
+   if(path==='index.html'&&!new TextDecoder().decode(body).includes('5b39ddd9e286'))throw Error('Release mismatch')
+   return {body,type:r.headers.get('content-type')}
+ }))
  try{
   const cache=await caches.open(version)
-  await cache.addAll(requests)
+  await Promise.all(data.map(({body,type},i)=>cache.put(base+files[i],new Response(body,{headers:{'Content-Type':type}}))))
  }catch{
-  const data=await Promise.all(requests.map(async req=>{
-   const r=await fetch(req)
-   if(!r.ok)throw Error('Offline resource missing')
-   return {body:await r.arrayBuffer(),type:r.headers.get('content-type')}
-  }))
   await shell(data)
  }
  await self.skipWaiting()
