@@ -1,410 +1,2696 @@
-﻿<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel=manifest href="app.webmanifest"><link rel=apple-touch-icon href="apple.png">
-<meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="听屿"><meta name=theme-color content="#233f3b"><title>听屿 · 本地播放器</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#385952,transparent 75%),#10191b;color:ivory;font:16px/1.5 system-ui}main,dialog{width:min(100%,490px);padding:22px;margin:auto}main{min-height:100svh;display:flex;flex-direction:column;gap:16px}
-header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}button,label{font:inherit;color:inherit;background:#ffffff12;border:0;border-radius:18px;padding:10px 12px;cursor:pointer;white-space:nowrap}button:active{background:#ffffff30}button:disabled{opacity:.35}small,#line,#album{font-size:14px;color:#bdd2cb}#album,h2,.item{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}h2{font-size:21px}
-#art{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 68% 31%,#ffe2a8 0 9%,transparent 9.3%),linear-gradient(#739d94,#efbe93 56%,#497a78 56%,#153d42);height:clamp(200px,39svh,410px);box-shadow:0 16px 40px #0003}
-#art:before,#art:after{content:"";position:absolute;inset:45% -25% -50% 17%;background:#235257;transform:rotate(-18deg);border-radius:38%}#art:after{background:#123238;inset:54% 12% -40% -30%;transform:rotate(21deg)}
-img,#lyrics,#welcome{position:absolute;inset:0;width:100%;height:100%;z-index:1}img{object-fit:cover;background:#132426}#lyrics{overflow:auto;background:#081617ca;text-align:center;padding:0 14px;scrollbar-width:none}#lyrics:before,#lyrics:after{content:"";display:block;height:42%}#lyrics button,#line{display:block;white-space:pre-line;background:none;width:100%;color:#c4d3d0}#lyrics .on,.on{color:#baffd8;font-weight:bold}#lyrics .on{font-size:20px}#welcome{padding:22px;display:flex;flex-direction:column;justify-content:end;align-items:start;background:linear-gradient(transparent,#061b20a6)}
-#line{height:56px;overflow:auto;padding:4px}input{accent-color:#85e7b3}input[type=range]{width:100%;margin:0}nav button{background:none;font-size:21px;padding:8px}#play,.primary{background:#baffd8;color:#133531;font-weight:700}#play{width:68px;height:68px;border-radius:50%;font-size:26px}footer{text-align:center;font-size:14px;margin-top:auto}dialog{color:inherit;background:#1a2c2d;border:none;border-radius:24px;max-height:85svh}dialog::backdrop{background:#0009}.item{flex:1;text-align:left;background:none}.row{border-bottom:1px solid #ffffff15;padding:6px 0}label{display:block;margin:6px 0;white-space:normal;overflow-wrap:anywhere}#msg,#note{color:#ffd6ad;font-size:14px}#actions{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}[hidden]{display:none!important}
-
-main{padding-top:calc(15px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));gap:12px}
-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}footer button{flex:1;padding:11px 6px;font-size:13px}
-#help{background:none;color:#baffd8;padding:6px}#side{display:none}#msg:empty{display:none}
-@media(min-width:740px){
-main{width:min(100%,1120px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:center;padding-inline:5%}
-main>*{grid-column:1}main>header{grid-column:1/-1}
-#side{display:grid;place-items:center;position:relative;grid-column:2;grid-row:2/7;overflow:hidden;background:#10222566;border-radius:28px;color:#b7ccc6}
-#lyrics{background:#142827}#lyrics button{font-size:19px;padding:16px}#lyrics .on{font-size:23px}
-#art{height:clamp(190px,42svh,460px)}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e6f0ff">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./star180.png">
+<link rel="icon" href="./star192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="听屿">
+<title>听屿 · 本地播放器</title>
+<style>* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --sky: url('pearl-bg.png') center/100% 100%;
+  --accent: #4656b6;
+  --ink: #182543;
+  --muted: #52607c;
+  --surface: #f6f8ff;
+  --glass: #ffffffbe;
+  --line: #3041691a;
+  --danger: #b02b48;
+  --shadow: 0 12px 36px #40508f13;
+  --radius: 22px;
+  --blur: 16px;
+  --bottom: max(14px, env(safe-area-inset-bottom));
+  color-scheme: light;
+}
+:root.dark {
+  --ink: #f7f5ff;
+  --muted: #c4c8df;
+  --surface: #20233c;
+  --glass: #2b3151dc;
+  --line: #cecfff25;
+  --danger: #ff95a7;
+  color-scheme: dark;
+}
+body {
+  color: var(--ink);
+  background: var(--surface);
+  margin: 0;
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+#sky,
+#wallpaper,
+#wash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+#sky {
+  background: var(--sky);
+}
+#wallpaper,
+#bgExample {
+  inset: calc(-2 * var(--blur));
+  filter: blur(var(--blur));
+  background: var(--photo, none) center/cover;
+}
+.photo #wash {
+  background: color-mix(in srgb, var(--surface) 67%, transparent);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+button,
+select,
+.search,
+input[type='text'] {
+  border: 0;
+  border-radius: 14px;
+  background: var(--glass);
+  padding: 10px 15px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    transform 0.16s;
+}
+button,
+.search {
+  display: inline-flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  font-weight: 550;
+  white-space: nowrap;
+}
+input,
+select {
+  font-size: 16px;
+}
+select {
+  max-width: 100%;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.plain {
+  background: none;
+  padding: 8px;
+}
+button[aria-label]:not([data-page]) {
+  min-width: 42px;
+}
+.primary,
+.on.primary {
+  color: white;
+  background: var(--accent);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 21%, transparent);
+}
+.dark .primary {
+  color: #161930;
+}
+.on,
+.link {
+  color: var(--accent);
+  font-weight: 650;
+}
+.danger {
+  color: var(--danger);
+}
+svg.ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(25px, 3.7vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 16px;
+}
+small,
+.hint,
+#note,
+footer button.plain {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.hint {
+  margin: 14px 0 0;
+  line-height: 1.75;
+}
+.ell {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.glass,
+nav,
+#side,
+.albumUsage {
+  background: var(--glass);
+  border: 1px solid var(--glass);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.layout {
+  width: min(100%, 1180px);
+  padding: calc(env(safe-area-inset-top) + 22px)
+    max(4.7%, env(safe-area-inset-right), env(safe-area-inset-left)) var(--bottom);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.bar,
+.top,
+.pageHead,
+.titles,
+.transport,
+.tools,
+nav,
+.row,
+#mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tools {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.brand.plain {
+  font-size: 22px;
+  letter-spacing: 0.07em;
+  padding: 0;
+  gap: 11px;
+  font-weight: 750;
+}
+.brand img {
+  width: 43px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #393d6922;
+}
+nav {
+  border-radius: 20px;
+  padding: 4px;
+  gap: 3px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+nav button {
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 21px;
+}
+nav button.on {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+main {
+  flex: 1;
+}
+section {
+  margin: auto;
+  padding: 42px 0 12px;
+}
+#space,
+#appearance {
+  max-width: 820px;
+}
+.pageHead {
+  margin-bottom: 24px;
+}
+.pageHead:not(:first-child) {
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+.search {
+  padding: 0 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.search input {
+  outline: none;
+  border: 0;
+  padding: 0;
+  width: 158px;
+  color: var(--ink);
+  background: none;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 25px 22px;
+}
+.tile {
+  position: relative;
+  min-width: 0;
+}
+.tile .item {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 0;
+}
+.tile .item b,
+.tile .item small {
+  display: block;
+  margin-right: 36px;
+}
+.tile .item b {
+  font-size: 16px;
+  margin-top: 11px;
+}
+.tile .more {
+  position: absolute;
+  bottom: 1px;
+  right: -6px;
+}
+.tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 26px #2a375021;
+  transition: transform 0.2s;
+}
+.badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.badge svg {
+  width: 15px;
+  height: 15px;
+}
+#welcome {
+  text-align: center;
+  margin: clamp(36px, 11svh, 145px) auto 40px;
+}
+#welcome p {
+  color: var(--muted);
+  margin: 12px 0 28px;
+  font-size: 15px;
+}
+#welcome .tools {
+  justify-content: center;
+  margin-bottom: 16px;
+}
+#welcome button {
+  font-size: 16px;
+  padding: 13px 21px;
+}
+.record {
+  width: clamp(164px, 23svh, 244px);
+  aspect-ratio: 1;
+  position: relative;
+  left: calc(clamp(164px, 23svh, 244px) * -0.18);
+  margin: 0 auto 45px;
+}
+.record img,
+.record span {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.record span {
+  left: 43%;
+  top: 2%;
+  border-radius: 50%;
+  box-shadow: 0 15px 36px #353c6938;
+  background: linear-gradient(135deg, #9ae5e3, #a4b5ff, #e3c6f9);
+}
+.record img {
+  transform: rotate(-8deg);
+  box-shadow: 3px 20px 34px #303c7128;
+  border-radius: 15%;
+}
+footer {
+  text-align: center;
+  margin: 10px auto 0;
+}
+footer button.plain {
+  font-size: 12px;
+}
+footer svg.ico {
+  width: 15px;
+}
+#mini {
+  position: sticky;
+  bottom: var(--bottom);
+  width: min(100%, 670px);
+  margin: 26px auto 0;
+  padding: 6px 13px 6px 7px;
+  gap: 3px;
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  z-index: 2;
+}
+#showTrack {
+  padding: 0;
+  flex: 1;
+  text-align: left;
+  gap: 12px;
+  justify-content: flex-start;
+}
+#showTrack span {
+  min-width: 0;
+}
+#showTrack b,
+#showTrack small {
+  display: block;
+}
+#smallArt,
+.thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  object-fit: cover;
+  flex: none;
+}
+#player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6%;
+  padding-top: 25px;
+  max-width: 960px;
+}
+#deck {
+  min-width: 0;
+  width: 100%;
+  max-width: 490px;
+  margin: auto;
+}
+#art {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, clamp(190px, 100svh - 445px, 46svh));
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px #36467322;
+  margin: 12px auto 24px;
+}
+#cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#album {
+  display: block;
+  font-size: 16px;
+}
+.titles h2 {
+  font-size: 22px;
+}
+#line {
+  display: block;
+  width: 100%;
+  font-weight: 400;
+  text-align: left;
+  color: var(--muted);
+  white-space: pre-line;
+  overflow: auto;
+  height: 50px;
+  padding: 0;
+  font-size: 15px;
+}
+input[type='range'] {
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 30px;
+}
+.times {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.transport {
+  margin: 10px 0 18px;
+}
+.transport svg {
+  width: 24px;
+  height: 24px;
+}
+#speed {
+  min-width: 46px;
+  padding-inline: 0;
+  font-size: 16px;
+}
+#play {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+}
+#play svg {
+  width: 29px;
+  height: 29px;
+}
+#play svg,
+#prev svg,
+#next svg,
+#miniPlay svg,
+#miniNext svg {
+  fill: currentColor;
+}
+.manage button {
+  flex: 1;
+}
+#side {
+  position: relative;
+  overflow: hidden;
+  margin: 48px 0 0;
+}
+#asideHint,
+#lyrics {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  scrollbar-width: none;
+}
+#lyrics {
+  text-align: center;
+}
+#art #lyrics {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#lyrics:before,
+#lyrics:after {
+  content: '';
+  display: block;
+  height: 44%;
+}
+#lyrics button,
+#asideList button {
+  display: block;
+  white-space: pre-line;
+  text-align: inherit;
+  background: none;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+#lyrics button.on,
+#asideList button.on {
+  color: var(--accent);
+  font-weight: 700;
+}
+#lyrics button.on {
+  font-size: 21px;
+}
+#asideList button {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin-top: 6px;
+  padding-inline: 0;
+  font-size: 15px;
+}
+dialog {
+  background: var(--surface);
+  border: none;
+  color: inherit;
+  width: min(590px, 94vw);
+  border-radius: 26px;
+  max-height: 86dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 72px #151d4533;
+}
+dialog::backdrop {
+  background: #0c143b47;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.sheet {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding: 12px 14px;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+}
+#heading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#content {
+  padding: 18px 22px 26px;
+}
+#actions:not(:empty) {
+  margin-bottom: 16px;
+}
+.row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 6px;
+}
+.row:last-child {
+  border-bottom: none;
+}
+.row button,
+.row select {
+  padding: 9px 11px;
+}
+.row .item,
+.flex {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.row .item {
+  text-align: left;
+  padding: 6px 3px;
+  display: block;
+  overflow: hidden;
+  white-space: normal;
+}
+.row small,
+.row b {
+  display: block;
+}
+.row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  margin: 16px 0 8px;
+}
+.tabs button {
+  flex: 1;
+  padding-inline: 8px;
+}
+textarea {
+  width: 100%;
+  height: 42svh;
+  resize: vertical;
+  font:
+    16px/1.55 ui-monospace,
+    monospace;
+  color: inherit;
+  background: var(--glass);
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#rows > button {
+  margin: 4px 6px 4px 0;
+}
+.form {
+  margin-top: 15px;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.form input,
+.form select {
+  width: 100%;
+}
+.preview {
+  max-height: 31svh;
+  max-width: 100%;
+  display: block;
+  border-radius: 15px;
+  margin: 12px auto;
+}
+#msg {
+  position: fixed;
+  bottom: calc(90px + var(--bottom));
+  margin: auto;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  max-width: 90%;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 18px;
+  padding: 12px 18px;
+  font-size: 14px;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+#msg:empty {
+  display: none;
+}
+#swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.swatch {
+  height: 108px;
+  position: relative;
+  justify-content: flex-start;
+  align-items: flex-end;
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  font-size: 15px;
+}
+.swatch.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.swatch svg {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.paper,
+#summary {
+  padding: 24px;
+}
+#bgPreview {
+  position: relative;
+  height: 136px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sky);
+  margin: 18px auto;
+}
+#bgExample {
+  position: absolute;
+}
+.previewCap {
+  position: relative;
+  background: var(--glass);
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-weight: bold;
+}
+#amount {
+  font-variant-numeric: tabular-nums;
+}
+.albumUsage .flex > * {
+  display: block;
+}
+.albumUsage .flex small {
+  margin-top: 2px;
+}
+#summary strong {
+  font-size: 30px;
+}
+.meter {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.legend {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.albumUsage {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+}
+.albumUsage .bar {
+  gap: 10px;
+}
+.albumUsage .tools {
+  margin-top: 14px;
+}
+.albumUsage button {
+  background: var(--surface);
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(0.96);
+  }
+  .tile .item:hover img {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 759px) {
+  .layout {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(72px + var(--bottom));
+  }
+  nav {
+    position: fixed;
+    bottom: var(--bottom);
+    left: 4%;
+    width: 92%;
+    z-index: 3;
+    border-radius: 24px;
+    padding: 5px;
+  }
+  nav button {
+    flex: 1;
+    flex-direction: column;
+    font-size: 12px;
+    gap: 2px;
+    padding: 6px 0;
+    border-radius: 19px;
+  }
+  #mini {
+    bottom: calc(75px + var(--bottom));
+  }
+  .top .tools {
+    gap: 4px;
+  }
+  #player {
+    display: block;
+    padding-top: 4px;
+  }
+  #side {
+    display: none;
+  }
+  #art {
+    width: min(97%, clamp(168px, 100svh - 482px, 40svh));
+    margin: 6px auto 15px;
+  }
+  section {
+    padding-top: 26px;
+  }
+  #libraryHead {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pageHead {
+    margin-bottom: 17px;
+  }
+  .search {
+    flex: 1;
+    min-width: 0;
+  }
+  .search input {
+    width: 100%;
+  }
+  #sort {
+    max-width: 125px;
+    padding-inline: 10px;
+  }
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 15px;
+  }
+  .tile img {
+    border-radius: 18px;
+  }
+  #welcome {
+    margin-top: 9svh;
+  }
+  #welcome p {
+    max-width: 255px;
+    margin: 12px auto 22px;
+  }
+  #welcome button {
+    padding: 12px;
+    font-size: 15px;
+  }
+  #swatches {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .swatch {
+    height: 84px;
+  }
+  .paper,
+  #summary,
+  .albumUsage {
+    padding: 15px;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    max-height: 90svh;
+  }
+  #content {
+    padding: 14px 16px calc(19px + var(--bottom));
+  }
+  #asideHint,
+  #lyrics {
+    padding: 14px;
+  }
+  #lyrics button {
+    font-size: 15px;
+  }
+  #lyrics button.on {
+    font-size: 18px;
+  }
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  #player {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #side {
+    display: block;
+  }
+  #art {
+    width: 32svh;
+  }
 }
 </style>
-<main>
-<header><b>听屿</b><span id=album>本地播放</span><button id=open>打开文件夹</button></header>
-<aside id=side>选择带同名字幕的音频，点歌词跳转</aside><section id=art><img hidden alt=专辑封面><div id=welcome><h2>把文件夹变成专辑</h2><p>一起选入音频、同名字幕和图片</p><button class=primary id=pick>选择文件</button></div><div hidden id=lyrics></div></section>
-<div><header><h2 id=title>还没有曲目</h2><button id=toggle>歌词</button></header><button id=line>支持 VTT · SRT · LRC</button></div>
-<div><input aria-label=播放进度 type=range id=seek min=0 max=100 value=0 step=.01><header><small id=now>0:00</small><small id=total>0:00</small></header></div>
-<nav><button id=mode style="font-size:14px">顺序</button><button id=prev aria-label=上一首>❚◀</button><button id=play aria-label=播放或暂停>▶</button><button id=next aria-label=下一首>▶❚</button><button id=speed style="font-size:14px">1×</button></nav>
-<footer><button id=files>导入</button> <button id=photos>封面轮播</button> <button id=queue>列表 0</button><button id=stash>我的专辑</button></footer><header><small id=state>正在准备离线启动…</small><button id=help>安装指南</button></header>
-<div id=msg role=status></div></main>
-<input hidden type=file webkitdirectory multiple id=dir><input hidden type=file multiple id=multi>
-<audio playsinline></audio><dialog><header><h2 id=heading></h2><button id=close>完成</button></header><p id=actions></p><div id=rows></div><p id=note></p></dialog>
-<script>
-// Keep manifest paths relative to the selected folder, including subfolders.
-async function readAlbum(files) {
-  const entries = Array.from(files, file => ({
-    file, path: (file.webkitRelativePath || file.name).replace(/\\/g, '/')
-  }));
-  const first = entries[0]?.path || '';
-  const root = first.slice(0, first.indexOf('/') + 1);
-  const folder = root && entries.every(e => e.path.startsWith(root)) ? root.slice(0, -1) : '';
-  if (folder) for (const e of entries) e.path = e.path.slice(root.length);
-  const collator = new Intl.Collator('zh-CN', { numeric: true });
-  entries.sort((a, b) => collator.compare(a.path, b.path));
+</head>
+<body>
+<!-- Lucide icons
+ISC License
 
-  const manifest = entries.find(e => /^manifest\.json$/i.test(e.path));
-  let settings = {};
-  if (manifest) {
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+-- -
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-library-big" viewBox="0 0 24 24">
+  <rect width="8" height="18" x="3" y="3" rx="1" />
+  <path d="M7 3v18" />
+  <path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" />
+</symbol><symbol id="i-disc-3" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M6 12c0-1.7.7-3.2 1.8-4.2" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M18 12c0 1.7-.7 3.2-1.8 4.2" />
+</symbol><symbol id="i-hard-drive" viewBox="0 0 24 24">
+  <path d="M10 16h.01" />
+  <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+  <path d="M21.946 12.013H2.054" />
+  <path d="M6 16h.01" />
+</symbol><symbol id="i-palette" viewBox="0 0 24 24">
+  <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+</symbol><symbol id="i-circle-help" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+  <path d="M12 17h.01" />
+</symbol><symbol id="i-plus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</symbol><symbol id="i-search" viewBox="0 0 24 24">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</symbol><symbol id="i-file-plus-2" viewBox="0 0 24 24">
+  <path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M14 19h6" />
+  <path d="M17 16v6" />
+</symbol><symbol id="i-folder-open" viewBox="0 0 24 24">
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</symbol><symbol id="i-chevron-left" viewBox="0 0 24 24">
+  <path d="m15 18-6-6 6-6" />
+</symbol><symbol id="i-ellipsis" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" />
+</symbol><symbol id="i-captions" viewBox="0 0 24 24">
+  <rect width="18" height="14" x="3" y="5" rx="2" ry="2" />
+  <path d="M7 15h4m4 0h2M7 11h2m4 0h4" />
+</symbol><symbol id="i-list-ordered" viewBox="0 0 24 24">
+  <path d="M11 5h10" />
+  <path d="M11 12h10" />
+  <path d="M11 19h10" />
+  <path d="M4 4h1v5" />
+  <path d="M4 9h2" />
+  <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />
+</symbol><symbol id="i-skip-back" viewBox="0 0 24 24">
+  <path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" />
+  <path d="M3 20V4" />
+</symbol><symbol id="i-play" viewBox="0 0 24 24">
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</symbol><symbol id="i-pause" viewBox="0 0 24 24">
+  <rect x="14" y="3" width="5" height="18" rx="1" />
+  <rect x="5" y="3" width="5" height="18" rx="1" />
+</symbol><symbol id="i-skip-forward" viewBox="0 0 24 24">
+  <path d="M21 4v16" />
+  <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
+</symbol><symbol id="i-images" viewBox="0 0 24 24">
+  <path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
+  <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" />
+  <circle cx="13" cy="7" r="1" fill="currentColor" />
+  <rect x="8" y="2" width="14" height="14" rx="2" />
+</symbol><symbol id="i-list-music" viewBox="0 0 24 24">
+  <path d="M16 5H3" />
+  <path d="M11 12H3" />
+  <path d="M11 19H3" />
+  <path d="M21 16V5" />
+  <circle cx="18" cy="16" r="3" />
+</symbol><symbol id="i-shield-check" viewBox="0 0 24 24">
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol><symbol id="i-image-plus" viewBox="0 0 24 24">
+  <path d="M16 5h6" />
+  <path d="M19 2v6" />
+  <path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5" />
+  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+  <circle cx="9" cy="9" r="2" />
+</symbol><symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="i-cloud-check" viewBox="0 0 24 24">
+  <path d="m17 15-5.5 5.5L9 18" />
+  <path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327" />
+</symbol><symbol id="i-image" viewBox="0 0 24 24">
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+</symbol><symbol id="i-repeat" viewBox="0 0 24 24">
+  <path d="m17 2 4 4-4 4" />
+  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+  <path d="m7 22-4-4 4-4" />
+  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+</symbol><symbol id="i-repeat-1" viewBox="0 0 24 24">
+  <path d="m17 2 4 4-4 4" />
+  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+  <path d="m7 22-4-4 4-4" />
+  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+  <path d="M11 10h1v4" />
+</symbol><symbol id="i-audio-lines" viewBox="0 0 24 24">
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</symbol><symbol id="i-pencil" viewBox="0 0 24 24">
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" />
+</symbol><symbol id="i-trash-2" viewBox="0 0 24 24">
+  <path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+</symbol><symbol id="i-download" viewBox="0 0 24 24">
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+</symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24">
+  <path d="m21 16-4 4-4-4" />
+  <path d="M17 20V4" />
+  <path d="m3 8 4-4 4 4" />
+  <path d="M7 4v16" />
+</symbol><symbol id="i-arrow-up" viewBox="0 0 24 24">
+  <path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" />
+</symbol><symbol id="i-arrow-down" viewBox="0 0 24 24">
+  <path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" />
+</symbol><symbol id="i-minus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+</symbol><symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol></svg>
+<div id="sky"></div><div id="wallpaper"></div><div id="wash"></div>
+<div class="layout">
+<header class="top">
+<button id="home" class="brand plain"><img src="star192.png" alt="">听屿</button>
+<nav id="nav">
+<button id="stash" data-page="library" data-icon="library-big">专辑</button>
+<button id="listen" data-page="player" data-icon="disc-3">播放</button>
+<button id="storage" data-page="space" data-icon="hard-drive">存储</button>
+<button id="theme" data-page="appearance" data-icon="palette">外观</button>
+</nav>
+<div class="tools"><button id="help" class="plain" aria-label="离线和安装指南" data-icon="circle-help"></button>
+<button class="primary" id="files" data-icon="plus">导入</button></div>
+</header>
+<main>
+<section id="library">
+<div id="libraryHead" class="pageHead"><h1>我的专辑 <small id="num"></small></h1>
+<div class="tools"><label class="search" data-icon="search"><input type="search" id="search" placeholder="搜索专辑或曲目" aria-label="搜索专辑或曲目"></label>
+<select id="sort" aria-label="专辑排序"><option value="updated">最近编辑</option><option value="name">名称</option><option value="size">占用空间</option></select>
+</div></div>
+<div id="grid"></div>
+<div id="welcome" hidden>
+<div class="record"><span></span><img src="star512.png" alt=""></div>
+<h1>把文件夹变成专辑</h1>
+<p>选入音频、字幕与图片，听屿会自动匹配同名歌词。</p>
+<div class="tools"><button class="primary" id="pick" data-icon="file-plus-2">选择文件</button>
+<button id="open" data-icon="folder-open">导入文件夹</button></div>
+<small>仅保存在此设备 · 支持离线播放</small>
+</div>
+</section>
+<section id="player" hidden>
+<div id="deck">
+<div class="bar">
+<button class="plain" id="back" aria-label="回到专辑" data-icon="chevron-left"></button>
+<button class="plain ell" id="album"></button>
+<button id="edit" class="plain" aria-label="编辑专辑" data-icon="ellipsis"></button>
+</div>
+<div id="art"><img id="cover" src="star512.png" alt="专辑封面"><div hidden id="lyrics"></div></div>
+<div class="titles"><h2 class="ell" id="title"></h2><button class="plain" id="toggle" data-icon="captions">歌词</button></div>
+<button id="line" class="plain"></button>
+<input aria-label="播放进度" type="range" id="seek" min="0" max="100" value="0" step=".01">
+<div class="bar times"><span id="now">0:00</span><span id="total">0:00</span></div>
+<div class="transport">
+<button id="mode" class="plain" aria-label="顺序播放" data-icon="list-ordered"></button>
+<button id="prev" class="plain" aria-label="上一首" data-icon="skip-back"></button>
+<button id="play" class="primary" aria-label="播放" data-icon="play"></button>
+<button id="next" class="plain" aria-label="下一首" data-icon="skip-forward"></button>
+<button id="speed" class="plain">1×</button>
+</div>
+<div class="tools manage"><button id="photos" data-icon="images">封面轮播</button><button id="queue" data-icon="list-music">播放列表</button></div>
+</div>
+<aside id="side"><div id="asideHint"><h3>播放列表</h3><div id="asideList"></div></div></aside>
+</section>
+<section id="space" hidden>
+<div class="pageHead"><h1>存储管理</h1><button id="persist" data-icon="shield-check">保留数据</button></div>
+<div id="summary" class="glass"></div>
+<div class="pageHead"><h2>专辑占用</h2><small>按大小排列</small></div>
+<div id="usage"></div>
+<p class="hint">移出播放列表会保留音频。清理或删除仅影响听屿的本机副本，请保留原文件。</p>
+</section>
+<section id="appearance" hidden>
+<div class="pageHead"><h1>外观</h1><button id="resetTheme" data-icon="rotate-ccw">恢复默认</button></div>
+<div id="swatches"></div>
+<div class="glass paper">
+<div class="bar"><h2>自定义背景</h2><button id="chooseBg" data-icon="image-plus">选择图片</button></div>
+<div id="bgPreview"><span id="bgExample"></span><span class="previewCap">听屿</span></div>
+<div class="bar"><label for="blur">模糊程度</label><output id="amount"></output></div>
+<input type="range" id="blur" min="0" max="48" step="1">
+<div class="bar"><small id="bgInfo"></small><button class="plain" id="removeBg">移除图片</button></div>
+</div>
+</section>
+</main>
+<div id="mini" class="glass" hidden>
+<button id="showTrack" class="plain"><img id="smallArt" alt=""><span><b class="ell" id="miniTitle"></b><small class="ell" id="miniName"></small></span></button>
+<button id="miniPlay" aria-label="播放" class="plain" data-icon="play"></button>
+<button id="miniNext" aria-label="下一首" class="plain" data-icon="skip-forward"></button>
+</div>
+<footer><button id="state" class="plain" data-icon="cloud-check">准备离线启动…</button></footer>
+</div>
+<audio playsinline></audio>
+<input hidden type="file" webkitdirectory multiple id="dir"><input hidden type="file" multiple id="multi">
+<input hidden type="file" accept="image/*" id="wallInput">
+<dialog aria-labelledby="heading"><div class="bar sheet"><button id="return" class="plain" aria-label="返回" data-icon="chevron-left"></button><h2 id="heading"></h2><button class="plain" id="close" aria-label="关闭" data-icon="x"></button></div>
+<div id="content"><div id="actions" class="tools"></div><div id="rows"></div><p class="hint" id="note"></p></div>
+<input hidden type="file" multiple id="append"><input hidden type="file" id="replace"><input hidden type="file" multiple webkitdirectory id="appendDir">
+</dialog>
+<div id="msg" role="status"></div>
+<script>
+// Paths are relative to the selected folder. Keep display spelling and compare normalized names.
+function albumPathKey(path) {
+  return path.normalize('NFC').toLowerCase()
+}
+
+function albumFiles(files) {
+  const entries = Array.from(files, (file) => ({
+    file,
+    path: (file.webkitRelativePath || file.name).replace(/\\/g, '/'),
+  }))
+  const first = entries[0]?.path || ''
+  const root = first.slice(0, first.indexOf('/') + 1)
+  const folder = root && entries.every((e) => e.path.startsWith(root)) ? root.slice(0, -1) : ''
+  if (folder) for (const e of entries) e.path = e.path.slice(root.length)
+  const collator = new Intl.Collator('zh-CN', { numeric: true })
+  entries.sort((a, b) => collator.compare(a.path, b.path))
+
+  const media = { tracks: [], subtitles: [], images: [], folder }
+  for (const e of entries) {
+    if (/\.(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm|mp4|aif|aiff|m4b)$/i.test(e.path)) media.tracks.push(e)
+    else if (/\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(e.path)) media.images.push(e)
+    else if (/\.(vtt|srt|lrc)$/i.test(e.path)) media.subtitles.push(e)
+    else if (/^manifest\.json$/i.test(e.path)) media.manifest = e.file
+  }
+  return media
+}
+
+function linkAlbumSubtitles(tracks, subtitles) {
+  const stem = (path) => albumPathKey(path).replace(/\.[^./]+$/, '')
+  const basename = (path) => path.slice(path.lastIndexOf('/') + 1)
+  const byPath = new Map(subtitles.map((e) => [e.path, e]))
+  const exact = new Map(),
+    loose = new Map()
+  // Prefer exact names to language suffixes. Only fall back across folders if unambiguous.
+  function register(path, entry, rank) {
+    const old = exact.get(path)
+    if (!old || rank < old.rank) exact.set(path, { entry, rank })
+    const name = basename(path)
+    if (!loose.has(name)) loose.set(name, path)
+    else if (loose.get(name) !== path) loose.set(name, null)
+  }
+  for (const e of subtitles) {
+    const rank = ['vtt', 'srt', 'lrc'].indexOf(albumPathKey(e.path).split('.').pop())
+    const path = stem(e.path)
+    register(path, e, rank)
+    const base = path.replace(/[._ -](?:[a-z]{2,3}(?:[-_][a-z]{2,4})*|中文|英文|双语)$/, '')
+    if (base !== path) register(base, e, rank + 3)
+  }
+  return tracks.map((track) => {
+    if (track.subPath === '') return { ...track, sub: null }
+    const id = stem(track.path)
+    const match = track.subPath
+      ? byPath.get(track.subPath)
+      : (exact.get(id) || exact.get(loose.get(basename(id))))?.entry
+    return { ...track, subPath: match?.path ?? null, sub: match?.file ?? null }
+  })
+}
+
+function albumArtwork(images, selected) {
+  const art = new Set(images.map((e) => e.path))
+  const covers = [...new Set((selected || []).filter((path) => art.has(path)))]
+  if (!covers.length && images.length && selected?.length !== 0) {
+    const preferred =
+      images.find((e) => /(^|\/)(cover|folder|front|封面)\.[^./]+$/i.test(e.path)) || images[0]
+    covers.push(preferred.path)
+  }
+  return covers
+}
+
+async function readAlbum(files) {
+  const media = albumFiles(files)
+  let settings = {}
+  if (media.manifest) {
     try {
-      settings = JSON.parse((await manifest.file.text()).replace(/^\uFEFF/, '')) || {};
+      settings = JSON.parse((await media.manifest.text()).replace(/^\uFEFF/, '')) || {}
     } catch (error) {
-      console.warn('无法读取 manifest.json，使用默认排序', error);
+      console.warn('无法读取 manifest.json，使用默认排序', error)
     }
   }
-
-  const key = path => path.normalize('NFC').toLowerCase();
-  const stem = path => key(path).replace(/\.[^./]+$/, '');
-  const basename = path => path.slice(path.lastIndexOf('/') + 1);
-  const subtitles = new Map();
-  const loose = new Map();
-  const images = [];
-  const audio = [];
-  // Prefer exact matches, then language-tagged files. Avoid ambiguous cross-folder matches.
-  function register(path, file, rank) {
-    const old = subtitles.get(path);
-    if (!old || rank < old.rank) subtitles.set(path, { file, rank });
-    const name = basename(path);
-    if (!loose.has(name)) loose.set(name, path);
-    else if (loose.get(name) !== path) loose.set(name, null);
-  }
-  for (const e of entries) {
-    const ext = key(e.path).split('.').pop();
-    const rank = ['vtt', 'srt', 'lrc'].indexOf(ext);
-    if (rank >= 0) {
-      const path = stem(e.path);
-      register(path, e.file, rank);
-      const base = path.replace(/[._ -](?:[a-z]{2,3}(?:[-_][a-z]{2,4})*|中文|英文|双语)$/, '');
-      if (base !== path) register(base, e.file, rank + 3);
-    } else if (/^(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm|mp4|aif|aiff|m4b)$/.test(ext)) {
-      audio.push(e);
-    } else if (/^(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/.test(ext)) images.push(e);
-  }
-  const paths = list => Array.isArray(list) ? list.filter(p => typeof p === 'string') : [];
-  const excluded = new Set(paths(settings.excluded));
-  const remaining = new Map(audio.filter(e => !excluded.has(e.path)).map(e => [e.path, e]));
-  const tracks = [];
+  const paths = (list) => (Array.isArray(list) ? list.filter((p) => typeof p === 'string') : [])
+  const excluded = new Set(paths(settings.excluded))
+  const remaining = new Map(media.tracks.filter((e) => !excluded.has(e.path)).map((e) => [e.path, e]))
+  const tracks = []
   for (const path of [...paths(settings.order), ...remaining.keys()]) {
-    const entry = remaining.get(path);
-    if (!entry) continue;
-    remaining.delete(path);
-    const id = stem(path);
-    const match = subtitles.get(id) || subtitles.get(loose.get(basename(id)));
-    tracks.push({ ...entry, sub: match?.file || null });
+    if (!remaining.has(path)) continue
+    tracks.push(remaining.get(path))
+    remaining.delete(path)
   }
-
-  const art = new Set(images.map(e => e.path));
-  const preferred = images.find(e => /^(cover|folder|front|封面)$/.test(basename(stem(e.path)))) || images[0];
-  let covers = [...new Set(paths(settings.covers).filter(path => art.has(path)))];
-  if (!covers.length && preferred && settings.covers?.length !== 0) covers = [preferred.path];
   return {
-    name: (typeof settings.name === 'string' && settings.name.trim()) || folder || '本地播放列表',
-    tracks, images, covers, excluded:[...excluded],
-    interval: Number.isFinite(settings.interval) && settings.interval > 0 ? settings.interval : 6
-  };
+    name: (typeof settings.name === 'string' && settings.name.trim()) || media.folder || '本地播放列表',
+    tracks: linkAlbumSubtitles(tracks, media.subtitles),
+    images: media.images,
+    subtitles: media.subtitles,
+    excluded: [...excluded],
+    covers: albumArtwork(media.images, Array.isArray(settings.covers) ? settings.covers : undefined),
+    interval: Number.isFinite(settings.interval) && settings.interval > 0 ? settings.interval : 6,
+  }
 }
+
+// Appending media keeps the current album's manifest, order, labels and explicit bindings.
+async function mergeAlbum(album, files, replace = false) {
+  const incoming = albumFiles(files)
+  const conflicts = new Set(),
+    restored = new Set()
+  const data = { ...album }
+  let added = 0
+  for (const type of ['tracks', 'subtitles', 'images']) {
+    const items = [...album[type]]
+    const positions = new Map(items.map((e, i) => [albumPathKey(e.path), i]))
+    for (const entry of incoming[type]) {
+      const key = albumPathKey(entry.path)
+      const pos = positions.get(key)
+      if (pos === undefined) {
+        positions.set(key, items.length)
+        items.push(entry)
+        added++
+      } else {
+        const old = items[pos]
+        conflicts.add(old.path)
+        if (!replace) continue
+        const { uid, ...kept } = old
+        items[pos] = { ...kept, file: entry.file }
+      }
+      if (type === 'tracks') restored.add(key)
+    }
+    data[type] = items
+  }
+  data.excluded = album.excluded.filter((path) => !restored.has(albumPathKey(path)))
+  data.covers = albumArtwork(data.images, album.images.length ? album.covers : undefined)
+  const tracks = linkAlbumSubtitles(data.tracks, data.subtitles)
+  const linked = tracks.filter((t, i) => t.sub && !data.tracks[i].sub).length
+  data.tracks = tracks
+  return { data, added, linked, conflicts: [...conflicts] }
+}
+
 // Plain text cues in seconds. Render cue.text with textContent.
 function parseLyrics(text, filename = '') {
-  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const cues = [];
-  const seconds = stamp => stamp.replace(',', '.').split(':')
-    .reduce((total, part) => total * 60 + Number(part), 0);
-  const entities = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', apos: "'", lrm: '\u200e', rlm: '\u200f' };
-  const clean = line => line.replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(?:[a-z][^>]*|\d[\d:.,]*)>/gi, '')
-    .replace(/&(amp|lt|gt|nbsp|quot|apos|lrm|rlm);/gi, (_, key) => entities[key.toLowerCase()])
-    .trim();
-  const lrc = /\.lrc$/i.test(filename) || (!filename && /^\s*\[\d+:\d+/m.test(source));
+  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  const cues = []
+  const seconds = (stamp) =>
+    stamp
+      .replace(',', '.')
+      .split(':')
+      .reduce((total, part) => total * 60 + Number(part), 0)
+  const entities = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    nbsp: ' ',
+    quot: '"',
+    apos: "'",
+    lrm: '\u200e',
+    rlm: '\u200f',
+  }
+  const clean = (line) =>
+    line
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/?(?:[a-z][^>]*|\d[\d:.,]*)>/gi, '')
+      .replace(/&(amp|lt|gt|nbsp|quot|apos|lrm|rlm);/gi, (_, key) => entities[key.toLowerCase()])
+      .trim()
+  const lrc = /\.lrc$/i.test(filename) || (!filename && /^\s*\[\d+:\d+/m.test(source))
   if (lrc) {
-    const offset = Number(source.match(/\[offset:\s*([+-]?\d+)\s*\]/i)?.[1] || 0) / 1000;
+    const offset = Number(source.match(/\[offset:\s*([+-]?\d+)\s*\]/i)?.[1] || 0) / 1000
     for (const line of source.split('\n')) {
-      const pattern = /\[(\d+:\d{1,2}(?:[.,]\d+)?)\]/g;
-      const words = clean(line.replace(pattern, ''));
+      const pattern = /\[(\d+:\d{1,2}(?:[.,]\d+)?)\]/g
+      const words = clean(line.replace(pattern, ''))
       for (const [, stamp] of line.matchAll(pattern)) {
-        cues.push({ start: Math.max(0, seconds(stamp) - offset), end: Infinity, text: words });
+        cues.push({ start: Math.max(0, seconds(stamp) - offset), end: Infinity, text: words })
       }
     }
   } else {
-    const timing = /^\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\s*-->\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)(?:\s|$)/;
+    const timing = /^\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\s*-->\s*((?:\d+:)?\d+:\d+(?:[.,]\d+)?)(?:\s|$)/
     for (const block of source.split(/\n(?:[ \t]*\n)+/)) {
-      if (/^(NOTE|STYLE|REGION)(?:\s|$)/.test(block)) continue;
-      const lines = block.split('\n');
-      const pos = lines.findIndex(line => timing.test(line));
-      if (pos < 0) continue;
-      const [, from, to] = lines[pos].match(timing);
-      cues.push({ start: seconds(from), end: seconds(to), text: clean(lines.slice(pos + 1).join('\n')) });
+      if (/^(NOTE|STYLE|REGION)(?:\s|$)/.test(block)) continue
+      const lines = block.split('\n')
+      const pos = lines.findIndex((line) => timing.test(line))
+      if (pos < 0) continue
+      const [, from, to] = lines[pos].match(timing)
+      cues.push({ start: seconds(from), end: seconds(to), text: clean(lines.slice(pos + 1).join('\n')) })
     }
   }
-  const result = [];
-  cues.sort((a, b) => a.start - b.start);
+  const result = []
+  cues.sort((a, b) => a.start - b.start)
   for (const cue of cues) {
-    const last = result[result.length - 1];
-    if (lrc && last && last.start < cue.start) last.end = Math.min(last.end, cue.start);
-    if (!cue.text || cue.end <= cue.start) continue;
-    if (last && last.start === cue.start && last.end === cue.end) last.text += '\n' + cue.text;
-    else result.push(cue);
+    const last = result[result.length - 1]
+    if (lrc && last && last.start < cue.start) last.end = Math.min(last.end, cue.start)
+    if (!cue.text || cue.end <= cue.start) continue
+    if (last && last.start === cue.start && last.end === cue.end) last.text += '\n' + cue.text
+    else result.push(cue)
   }
-  return result;
+  return result
 }
-const $=id=>document.getElementById(id), a=document.querySelector('audio'), pic=document.querySelector('img'), d=document.querySelector('dialog'), l=$('lyrics')
-let b,q=[],track,cues=[],active=-1,rate=1,mode=0,timer,view
-const say=t=>$('msg').textContent=t
-$('pick').onclick=$('files').onclick=()=>$('multi').click()
-$('open').onclick=()=>$('webkitdirectory' in $('dir')?'dir':'multi').click()
-for(const input of [$('dir'),$('multi')]) input.onchange=async()=>{
- const files=[...input.files];input.value=''
- const data=await readAlbum(files)
- if(!data.tracks.length)return say('没有找到可播放的音频，请重新选择')
- await importAlbum(data)
+
+const $ = (id) => document.getElementById(id)
+const a = document.querySelector('audio'),
+  d = document.querySelector('dialog'),
+  l = $('lyrics'),
+  pic = $('cover')
+const rows = $('rows'),
+  actions = $('actions')
+const wide = matchMedia('(min-width:760px),(max-height:640px) and (orientation:landscape)')
+let b,
+  q = [],
+  albumId,
+  track,
+  cues = [],
+  active = -1,
+  rate = 1,
+  mode = 0,
+  timer,
+  view = 'library',
+  msgTimer
+function node(parent, tag, text = '', cls = '') {
+  const el = document.createElement(tag)
+  el.className = cls
+  if (text) el.textContent = text
+  parent.append(el)
+  return el
 }
-function mount(data){
- b=data;q=b.tracks;$('welcome').hidden=true;$('album').textContent=b.name
- slides();select(q[0],false)
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const el = document.createElementNS(ns, 'svg'),
+    use = document.createElementNS(ns, 'use')
+  el.setAttribute('class', 'ico')
+  el.setAttribute('viewBox', '0 0 24 24')
+  el.setAttribute('aria-hidden', 'true')
+  use.setAttribute('href', '#i-' + name)
+  el.append(use)
+  return el
 }
-function slides(){
- clearInterval(timer)
- let i=0
- function show(){
- URL.revokeObjectURL(pic.src);pic.hidden=!b.covers.length
- if(!pic.hidden)pic.src=URL.createObjectURL(b.images.find(x=>x.path===b.covers[i++%b.covers.length]).file)
- }
- show();if(b.covers.length>1)timer=setInterval(show,b.interval*1000)
+function caption(el, text, name) {
+  el.replaceChildren()
+  if (name) el.append(icon(name))
+  if (text) el.append(text)
 }
-pic.onerror=()=>{pic.hidden=true;say('图片读取失败，请试用 JPG 或 PNG')}
-const play=()=>a.play().catch(e=>{if(e.name==='NotAllowedError')say('点播放继续')})
-function count(){$('queue').textContent='列表 '+(q.indexOf(track)+1)+'/'+q.length}
-async function select(t,start=true){
- if(!t)return
- track=t;count();say('');$('title').textContent=t.file.name.replace(/\.[^.]+$/,'')
- URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(t.file);a.playbackRate=rate
- if(start)play()
- cues=[];active=-1;l.replaceChildren();$('line').textContent='暂无同名字幕';$('toggle').disabled=true
- if(!t.sub){l.hidden=true;$('toggle').textContent='歌词';return}
- const text=await t.sub.text()
- if(track!==t)return
- cues=parseLyrics(text,t.sub.name)
- if(!cues.length){l.hidden=true;$('toggle').textContent='歌词';$('line').textContent='没有可用时间轴';return}
- if(matchMedia('(min-width:740px)').matches){l.hidden=false;$('toggle').textContent='收起歌词'}
- $('toggle').disabled=false;$('line').textContent='♪'
- for(const c of cues)button(l,c.text,()=>{a.currentTime=c.start;play();sync()})
- l.scrollTop=0;sync()
+for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon))
+function button(parent, text, fn, cls = '', symbol) {
+  const el = node(parent, 'button', text, cls)
+  if (symbol) el.prepend(icon(symbol))
+  el.onclick = fn
+  return el
 }
-function step(n){select(q[(q.indexOf(track)+n+q.length)%q.length])}
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-$('play').onclick=()=>track?(a.paused?play():a.pause()):$('open').click()
-a.onplay=()=>{$('play').textContent='Ⅱ';say('')}
-a.onpause=()=>$('play').textContent='▶'
-a.onerror=()=>say('无法播放该文件，请检查编码或切换到下一首')
-a.onended=()=>{if(mode===2)select(track);else if(mode||track!==q.at(-1))step(1)}
-$('mode').onclick=()=>$('mode').textContent=['顺序','循环','单曲'][mode=(mode+1)%3]
-$('speed').onclick=()=>{const r=[1,1.25,1.5,2,.75];a.playbackRate=rate=r[(r.indexOf(rate)+1)%r.length];$('speed').textContent=rate+'×'}
-const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
-function center(){const el=l.children[active];if(el&&!l.hidden)l.scrollTo({top:el.offsetTop-(l.clientHeight-el.offsetHeight)/2,behavior:'smooth'})}
-function sync(){
- const t=a.currentTime
- $('now').textContent=clock(t);$('total').textContent=clock(a.duration||0);$('seek').value=t/(a.duration||1)*100
- const i=cues.findIndex(c=>c.start<=t&&t<c.end)
- if(i===active)return
- l.children[active]?.classList.remove('on');active=i;l.children[i]?.classList.add('on')
- $('line').textContent=cues[i]?.text||'♪';center()
+function tool(parent, name, label, fn, cls = 'plain') {
+  const el = button(parent, '', fn, cls, name)
+  el.setAttribute('aria-label', label)
+  el.title = label
+  return el
 }
-a.ontimeupdate=a.onloadedmetadata=sync
-$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value*a.duration/100}
-$('toggle').onclick=$('line').onclick=()=>{if(cues.length){l.hidden=!l.hidden;$('toggle').textContent=l.hidden?'歌词':'封面';center()}}
-function button(parent,text,fn,cls=''){
- const el=document.createElement('button');el.textContent=text;el.onclick=fn;el.className=cls;parent.append(el);return el
+function say(text, ms = 3100) {
+  clearTimeout(msgTimer)
+  const el = $('msg')
+  if (d.open) d.append(el)
+  else document.body.append(el)
+  el.textContent = text
+  if (ms) msgTimer = setTimeout(() => (el.textContent = ''), ms)
 }
-$('close').onclick=()=>d.close()
-$('queue').onclick=()=>panel('播放列表')
-$('photos').onclick=()=>panel('封面轮播')
-function panel(name){
- if(!b)return $('open').click()
- view=name;$('heading').textContent=name
- const actions=$('actions'),rows=$('rows')
- actions.replaceChildren();rows.replaceChildren()
- $('note').textContent='修改自动保存到本机。仅在需要跨设备复制时导出清单。'
- if(name==='播放列表'){
- button(actions,'一键倒序',()=>{q.reverse();changed();panel(name)})
- const draw=()=>{
- rows.replaceChildren();count()
- q.forEach((t,i)=>{
- const row=document.createElement('div');row.className='row';rows.append(row)
- button(row,(i+1)+'  '+t.path,()=>{d.close();select(t)},'item'+(t===track?' on':''))
- for(const n of [-1,1])button(row,n<0?'↑':'↓',()=>{[q[i],q[i+n]]=[q[i+n],q[i]];changed();draw()}).disabled=!q[i+n]
- button(row,'−',()=>{q.splice(i,1);b.excluded.push(t.path);if(t===track)select(q[i]||q[0],!a.paused);changed();draw()}).disabled=q.length===1
- })
- }
- draw()
- }else{
- const sec=document.createElement('input');sec.type='number';sec.min=1;sec.value=b.interval;sec.style.width='60px'
- sec.onchange=()=>{sec.value=b.interval=Math.max(1,+sec.value);slides();changed()}
- rows.append('每 ',sec,' 秒换图 · 勾选顺序即轮播顺序')
- if(!b.images.length)rows.append('（未导入图片）')
- for(const im of b.images){
- const label=document.createElement('label'),box=document.createElement('input')
- box.type='checkbox';box.checked=b.covers.includes(im.path)
- box.onchange=()=>{b.covers=b.covers.filter(p=>p!==im.path);if(box.checked)b.covers.push(im.path);slides();changed()}
- label.append(box,' '+im.path);rows.append(label)
- }
- }
- if(window.showSaveFilePicker)button(actions,'保存清单',()=>save(true),'primary')
- button(actions,'导出清单',()=>save(false))
- if(!d.open)d.showModal()
+function failure(e) {
+  console.error(e)
+  say(
+    e?.name === 'QuotaExceededError'
+      ? '本机空间不足，未保存。请在存储管理中清理本机副本。'
+      : e?.message || '操作未完成，请重试。',
+    5200,
+  )
 }
-async function save(native){
- const blob=new Blob([JSON.stringify({name:b.name,order:q.map(t=>t.path),excluded:b.excluded,covers:b.covers,interval:b.interval},null,2)],{type:'application/json'})
- const filename='manifest.json'
- try{
- if(native){
- const handle=await showSaveFilePicker({suggestedName:filename})
- const writer=await handle.createWritable();await writer.write(blob);await writer.close()
- $('note').textContent='已保存 '+handle.name
- }else{
- const link=document.createElement('a');link.download=filename;link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
- }
- }catch(e){if(e.name!=='AbortError')$('note').textContent='保存失败，请用导出清单'}
+window.addEventListener('unhandledrejection', (e) => failure(e.reason))
+function sheet(title, note = '', back = null) {
+  $('heading').textContent = title
+  $('note').textContent = note
+  $('return').hidden = !back
+  $('return').onclick = back
+  actions.replaceChildren()
+  rows.replaceChildren()
+  if (!d.open) d.showModal()
+  d.scrollTop = 0
 }
-const stash=$('stash')
-let db,albumId,entries=new Map(),busy=false
-function transaction(stores,write,run){
- return new Promise((resolve,reject)=>{
- const tx=db.transaction(stores,write?'readwrite':'readonly')
- tx.onabort=()=>reject(tx.error)
- try{
- const req=run(...stores.map(s=>tx.objectStore(s)))
- tx.oncomplete=()=>resolve(req?.result)
- }catch(e){tx.abort();reject(e)}
- })
+$('close').onclick = () => d.close()
+d.addEventListener('cancel', (e) => {
+  if (working) e.preventDefault()
+})
+d.addEventListener('close', () => {
+  document.body.append($('msg'))
+  if (d.open) return
+  clearPreviews()
+  actions.replaceChildren()
+  rows.replaceChildren()
+  $('return').onclick = null
+  for (const id of ['append', 'appendDir', 'replace']) $(id).onchange = null
+})
+const displayName = (t) =>
+  t.title ||
+  t.path
+    .split('/')
+    .pop()
+    .replace(/\.[^.]+$/, '')
+const defaultArt = 'star512.png'
+function page(name) {
+  if (name === 'player' && !b) {
+    newMenu()
+    return
+  }
+  view = name
+  for (const tab of document.querySelectorAll('[data-page]')) {
+    const selected = tab.dataset.page === name
+    tab.classList.toggle('on', selected)
+    tab.setAttribute('aria-current', selected ? 'page' : 'false')
+    $(tab.dataset.page).hidden = !selected
+  }
+  $('mini').hidden = !b || view !== 'library'
+  if (view === 'library') wall()
+  if (view === 'space') usage()
+  if (view === 'player') center()
+  window.scrollTo(0, 0)
 }
-const getRecord=(store,key)=>transaction([store],false,s=>s.get(key))
-function metadata(data,id){
- return {id,name:data.name,indices:data.tracks.map(t=>t.slot),excluded:data.excluded,covers:data.covers,interval:data.interval,updated:Date.now()}
+for (const tab of document.querySelectorAll('[data-page]')) tab.onclick = () => page(tab.dataset.page)
+$('home').onclick = $('back').onclick = () => page('library')
+$('showTrack').onclick = () => page('player')
+$('album').onclick = $('edit').onclick = () => editor(b)
+$('photos').onclick = () => photoPanel(b)
+$('queue').onclick = () => playlist(b)
+let coverURL, audioURL
+function slides() {
+  clearInterval(timer)
+  let i = 0
+  const draw = () => {
+    if (coverURL) URL.revokeObjectURL(coverURL)
+    const path = b.covers[i++ % b.covers.length]
+    const image = b.images.find((im) => im.path === path)
+    coverURL = image ? URL.createObjectURL(image.file) : null
+    pic.src = coverURL || defaultArt
+  }
+  draw()
+  if (b.covers.length > 1) timer = setInterval(draw, b.interval * 1000)
 }
-function indexTracks(data){data.tracks.forEach((t,i)=>t.slot=i)}
-function remember(m,media){
- const names=['catalog','prefs']
- if(media)names.push('albums')
- const done=transaction(names,true,(cat,prefs,albums)=>{
- cat.put(m,m.id);prefs.put(m.id,'last')
- if(media)albums.put(media,m.id)
- })
- return done.then(()=>entries.set(m.id,m))
+pic.onerror = () => {
+  if (pic.getAttribute('src') !== defaultArt) {
+    pic.src = defaultArt
+    say('无法显示这张图片，可尝试 JPG 或 PNG。')
+  }
 }
-function report(message){
- say(message)
- if(d.open)$('note').textContent=message
+function renderTrack() {
+  $('album').textContent = $('miniName').textContent = b.name
+  $('smallArt').src = b.thumb || defaultArt
+  $('title').textContent = $('miniTitle').textContent = displayName(track)
+  caption($('queue'), '列表 ' + (q.indexOf(track) + 1) + ' / ' + q.length, 'list-music')
+  $('asideList').replaceChildren()
+  q.forEach((t, i) =>
+    button($('asideList'), i + 1 + '　' + displayName(t), () => select(t), t === track ? 'on' : ''),
+  )
 }
-function changed(){
- if(!albumId)return report('仅本次有效，请在「专辑」中重试保存。')
- const m=metadata(b,albumId)
- remember(m).then(()=>{if(d.open)$('note').textContent='已自动保存到本机'}).catch(()=>report('设置保存失败，请检查剩余空间。'))
+function mount(data, keep = false) {
+  const old = track
+  b = data
+  albumId = data.id
+  q = visible(data)
+  slides()
+  const same = keep && q.find((t) => t.uid === old?.uid)
+  if (same) {
+    track = same
+    renderTrack()
+    if (old.sub !== track.sub) loadLyrics(track)
+  } else select(q.find((t) => keep && t.path === old?.path) || q[0], keep && !a.paused)
 }
-function lock(value){
- busy=value
- for(const id of ['open','files','pick','stash','queue','photos'])$(id).disabled=value
+function unmount() {
+  a.pause()
+  a.removeAttribute('src')
+  a.load()
+  clearInterval(timer)
+  URL.revokeObjectURL(audioURL)
+  URL.revokeObjectURL(coverURL)
+  b = track = albumId = null
+  q = []
+  cues = []
+  l.replaceChildren()
+  $('asideList').replaceChildren()
+  $('mini').hidden = true
+  pic.src = $('smallArt').src = defaultArt
 }
-async function importAlbum(data){
- await ready
- indexTracks(data)
- const id=crypto.randomUUID?.()||String(Date.now())
- if(data.name==='本地播放列表')data.name=data.tracks[0].file.name.replace(/\.[^.]+$/,'')
- lock(true);say('正在保存专辑，请保持应用打开…')
- try{
- await remember(metadata(data,id),data)
- albumId=id
- navigator.storage?.persist?.().catch(()=>{})
- }catch{albumId=null}
- mount(data)
- say(albumId?'已存入「我的专辑」，修改会自动保存。':'当前仅临时播放，无法保存。请检查可用空间或浏览器权限。')
- lock(false)
+function play() {
+  a.play().catch((e) => {
+    if (e.name === 'NotAllowedError') say('请点播放继续。')
+  })
 }
-async function openAlbum(id){
- lock(true)
- try{
- const data=await getRecord('albums',id),m=entries.get(id)
- indexTracks(data)
- const tracks=m.indices.map(i=>data.tracks[i])
- albumId=id
- mount({...data,...m,tracks})
- await transaction(['prefs'],true,s=>s.put(id,'last'))
- }catch{say('专辑读取失败，请重新打开。')}
- finally{lock(false)}
+function layoutLyrics(show) {
+  if (wide.matches) $('side').append(l)
+  else $('art').append(l)
+  l.hidden = !show || !cues.length
+  $('asideHint').hidden = wide.matches && !l.hidden
+  caption(
+    $('toggle'),
+    l.hidden ? '歌词' : wide.matches ? '列表' : '封面',
+    l.hidden ? 'captions' : wide.matches ? 'list-music' : 'image',
+  )
+  $('toggle').disabled = !cues.length
+  center()
 }
-function shelf(){
- $('heading').textContent='我的专辑 · '+entries.size
- const actions=$('actions'),rows=$('rows')
- actions.replaceChildren();rows.replaceChildren()
- $('note').textContent='每次导入新建一张专辑。清单和媒体保存在本机，清除网站数据会删除副本。'
- button(actions,'＋ 选文件',()=>{d.close();$('files').click()},'primary')
- button(actions,'导入文件夹',()=>{d.close();$('open').click()})
- if(b&&!albumId)button(actions,'重试保存',()=>{d.close();importAlbum(b)})
- for(const m of [...entries.values()].sort((a,b)=>b.updated-a.updated)){
- const row=document.createElement('div');row.className='row';rows.append(row)
- button(row,m.name+' · '+m.indices.length+' 首',()=>{d.close();if(albumId!==m.id)openAlbum(m.id)},'item'+(albumId===m.id?' on':''))
- button(row,'改名',async()=>{
- const name=prompt('专辑名称',m.name)?.trim()
- if(!name)return
- const next={...m,name}
- await transaction(['catalog'],true,s=>s.put(next,m.id))
- entries.set(m.id,next)
- if(albumId===m.id)$('album').textContent=b.name=name
- shelf()
- })
- button(row,'删除',async()=>{
- if(!confirm('从本机删除「'+m.name+'」及其内部清单？原始文件不受影响。'))return
- await transaction(['catalog','albums'],true,(c,s)=>{c.delete(m.id);s.delete(m.id)})
- entries.delete(m.id)
- if(albumId===m.id){location.reload();return}
- shelf()
- })
- }
- if(!entries.size)rows.textContent='一起选入音频、同名字幕和封面图片，创建第一张专辑。'
- if(!d.open)d.showModal()
+wide.addEventListener('change', () => layoutLyrics(wide.matches))
+$('toggle').onclick = $('line').onclick = () => layoutLyrics(l.hidden)
+async function loadLyrics(t) {
+  const show = wide.matches || !l.hidden
+  cues = []
+  active = -1
+  l.replaceChildren()
+  $('line').textContent = t.sub ? '正在加载字幕…' : '暂无字幕'
+  layoutLyrics(false)
+  if (!t.sub) return
+  const text = await t.sub.text()
+  if (track !== t) return
+  cues = parseLyrics(text, t.sub.name)
+  $('line').textContent = cues.length ? '♪' : '没有可用的字幕时间轴'
+  for (const c of cues)
+    button(l, c.text, () => {
+      a.currentTime = c.start
+      play()
+      sync()
+    })
+  l.scrollTop = 0
+  layoutLyrics(show)
+  sync()
 }
-stash.onclick=shelf
-async function initLibrary(){
- lock(true)
- try{
- db=await new Promise((resolve,reject)=>{
- const req=indexedDB.open('tingyu-media',2)
- req.onupgradeneeded=()=>{
- for(const name of ['albums','catalog','prefs'])if(!req.result.objectStoreNames.contains(name))req.result.createObjectStore(name)
- }
- req.onblocked=()=>say('请关闭其他听屿窗口以完成升级。')
- req.onsuccess=()=>resolve(req.result)
- req.onerror=()=>reject(req.error)
- })
- db.onversionchange=()=>db.close()
- const list=await transaction(['catalog'],false,s=>s.getAll())
- for(const m of list)entries.set(m.id,m)
- if(!entries.has('current')){
- const old=await getRecord('albums','current')
- if(old){indexTracks(old);await remember(metadata(old,'current'))}
- }
- const id=await getRecord('prefs','last')
- if(entries.size)await openAlbum(entries.has(id)?id:entries.keys().next().value)
- }catch{say('本机专辑库不可用，可以临时播放。')}
- finally{lock(false)}
+function select(t, start = true) {
+  track = t
+  renderTrack()
+  URL.revokeObjectURL(audioURL)
+  audioURL = URL.createObjectURL(t.file)
+  a.src = audioURL
+  a.playbackRate = rate
+  if (start) play()
+  loadLyrics(t)
 }
-const ready=initLibrary()
-;(()=>{
- const state=$('state')
- if('serviceWorker' in navigator&&location.protocol!=='file:'){
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>state.textContent='应用可离线启动').catch(()=>state.textContent='离线准备失败，请联网重试')
- }else state.textContent='安装需要 HTTPS 网址'
- const wide=matchMedia('(min-width:740px)')
- function layout(){
- if(wide.matches)$('side').append(l)
- else $('art').append(l)
- center()
- }
- wide.addEventListener('change',layout);layout()
- $('help').onclick=()=>{
- $('heading').textContent='安装到主屏幕'
- $('actions').replaceChildren()
- $('rows').textContent='在 iPhone 或 iPad 上用 Safari 打开本站，点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启，再点「添加」。'
- $('note').textContent='首次从主屏幕联网打开，等待显示「应用可离线启动」。选择音频、歌词和图片后，自动存入「我的专辑」，以后可直接切换。'
- d.showModal()
- }
-})()
-</script></html>
+function step(n) {
+  if (q.length) select(q[(q.indexOf(track) + n + q.length) % q.length])
+}
+$('prev').onclick = () => step(-1)
+$('next').onclick = $('miniNext').onclick = () => step(1)
+$('play').onclick = $('miniPlay').onclick = () => (a.paused ? play() : a.pause())
+a.onplay = a.onpause = () => {
+  for (const el of [$('play'), $('miniPlay')]) {
+    el.setAttribute('aria-label', a.paused ? '播放' : '暂停')
+    caption(el, '', a.paused ? 'play' : 'pause')
+  }
+}
+a.onerror = () => {
+  if (a.hasAttribute('src')) say('无法播放此文件，请检查编码或切换到下一首。')
+}
+a.onended = () => {
+  if (mode === 2) select(track)
+  else if (mode || track !== q.at(-1)) step(1)
+}
+$('mode').onclick = () => {
+  mode = (mode + 1) % 3
+  const label = ['顺序播放', '列表循环', '单曲循环'][mode]
+  caption($('mode'), '', ['list-ordered', 'repeat', 'repeat-1'][mode])
+  $('mode').setAttribute('aria-label', label)
+  say(label)
+}
+$('speed').onclick = () => {
+  const r = [1, 1.25, 1.5, 2, 0.75]
+  a.playbackRate = rate = r[(r.indexOf(rate) + 1) % r.length]
+  $('speed').textContent = rate + '×'
+}
+const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+function center() {
+  const el = l.children[active]
+  if (el && !l.hidden && view === 'player')
+    l.scrollTo({ top: el.offsetTop - (l.clientHeight - el.offsetHeight) / 2, behavior: 'smooth' })
+}
+function sync() {
+  const t = a.currentTime
+  $('now').textContent = clock(t)
+  $('total').textContent = clock(a.duration || 0)
+  $('seek').value = (t / (a.duration || 1)) * 100
+  const i = cues.findIndex((c) => c.start <= t && t < c.end)
+  if (i === active) return
+  l.children[active]?.classList.remove('on')
+  active = i
+  l.children[i]?.classList.add('on')
+  $('line').textContent = cues[i]?.text || '♪'
+  center()
+}
+a.ontimeupdate = a.onloadedmetadata = sync
+$('seek').oninput = (e) => {
+  if (a.duration) a.currentTime = (e.target.value * a.duration) / 100
+}
+
+// Albums hold small descriptors. Media are immutable File objects addressed by uid.
+const entries = new Map(),
+  groups = ['tracks', 'subtitles', 'images']
+const allFiles = (data) => groups.flatMap((type) => data[type])
+const visible = (data) => data.tracks.filter((t) => !data.excluded.includes(t.path))
+const sizeOf = (items) => items.reduce((n, item) => n + (item.size ?? item.file.size), 0)
+const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)
+let db
+function tx(stores, write, run) {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(stores, write ? 'readwrite' : 'readonly')
+    t.onabort = () => reject(t.error)
+    try {
+      const req = run(...stores.map((s) => t.objectStore(s)))
+      t.oncomplete = () => resolve(req?.result)
+    } catch (e) {
+      t.abort()
+      reject(e)
+    }
+  })
+}
+const getRecord = (store, key) => tx([store], false, (s) => s.get(key))
+const savePreference = (k, v) => tx(['prefs'], true, (s) => (v === null ? s.delete(k) : s.put(v, k)))
+function fileImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(img.src)
+      resolve(img)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(img.src)
+      reject(new Error('图片无法解码，请使用 JPG 或 PNG。'))
+    }
+    img.src = URL.createObjectURL(file)
+  })
+}
+async function makeThumb(file) {
+  const image = await fileImage(file)
+  const len = Math.min(image.naturalWidth, image.naturalHeight)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 392
+  canvas
+    .getContext('2d')
+    .drawImage(
+      image,
+      (image.naturalWidth - len) / 2,
+      (image.naturalHeight - len) / 2,
+      len,
+      len,
+      0,
+      0,
+      392,
+      392,
+    )
+  return canvas.toDataURL('image/jpeg', 0.83)
+}
+async function loadAlbum(id) {
+  const m = entries.get(id)
+  if (m.temp) return m
+  const data = { ...m }
+  await tx(['media'], false, (store) => {
+    for (const type of groups)
+      data[type] = m[type].map((item) => {
+        const entry = { ...item }
+        const req = store.get(item.uid)
+        req.onsuccess = () => (entry.file = req.result)
+        return entry
+      })
+  })
+  if (allFiles(data).some((e) => !e.file)) throw Error('专辑文件丢失，请检查设备空间并重新导入。')
+  data.tracks = linkAlbumSubtitles(data.tracks, data.subtitles)
+  return data
+}
+async function commit(data, { legacy = false, activate = false } = {}) {
+  const id = data.id,
+    prev = entries.get(id)
+  const old = new Set(prev && !prev.temp ? allFiles(prev).map((t) => t.uid) : [])
+  const writes = []
+  const m = {
+    id,
+    name: data.name,
+    updated: data.updated || Date.now(),
+    excluded: data.excluded,
+    covers: data.covers,
+    interval: data.interval,
+  }
+  if (!legacy) m.updated = Date.now()
+  for (const type of groups) {
+    m[type] = data[type].map((e) => {
+      if (!e.uid) e.uid = uuid()
+      if (!old.delete(e.uid)) writes.push(e)
+      return { uid: e.uid, path: e.path, size: e.file.size, title: e.title, subPath: e.subPath }
+    })
+  }
+  const cover = data.images.find((x) => x.path === data.covers[0])
+  if (cover) {
+    m.thumbId = cover.uid
+    m.thumb = prev?.thumbId === cover.uid ? prev.thumb : await makeThumb(cover.file).catch(() => null)
+  }
+  m.bytes = sizeOf(allFiles(m))
+  await tx(['catalog', 'media', 'albums', 'prefs'], true, (cat, media, albums, prefs) => {
+    for (const uid of old) media.delete(uid)
+    for (const e of writes) media.add(e.file, e.uid)
+    if (legacy) albums.delete(id)
+    if (activate) prefs.put(id, 'last')
+    cat.put(m, id)
+  })
+  entries.set(id, m)
+  return { ...data, updated: m.updated, thumb: m.thumb, bytes: m.bytes, temp: false }
+}
+async function deleteAlbum(id) {
+  const m = entries.get(id)
+  if (!m.temp)
+    await tx(['catalog', 'media', 'prefs'], true, (cat, media, prefs) => {
+      allFiles(m).forEach((e) => media.delete(e.uid))
+      cat.delete(id)
+      if (id === albumId) prefs.delete('last')
+    })
+  entries.delete(id)
+}
+// v1 stored a single "current" object. v2 split off playback order in catalog.indices.
+// Upgrade one album per transaction, keeping the old record until its last file is saved.
+async function migrate(id, meta) {
+  const raw = await getRecord('albums', id)
+  if (!raw) return
+  const order = new Set(meta?.indices ?? raw.tracks.map((_, i) => i))
+  const excluded = new Set(meta?.excluded || raw.excluded || [])
+  raw.tracks.forEach((t, i) => {
+    if (!order.has(i)) {
+      excluded.add(t.path)
+      order.add(i)
+    }
+  })
+  const subtitles = []
+  const tracks = [...order].map((i) => {
+    const t = raw.tracks[i]
+    if (!t.sub) return { ...t, subPath: null }
+    let path = t.path.slice(0, t.path.lastIndexOf('/') + 1) + t.sub.name
+    if (subtitles.some((s) => s.path === path)) path = i + '/' + path
+    subtitles.push({ path, file: t.sub })
+    return { ...t, subPath: path }
+  })
+  await commit({ ...raw, ...meta, id, tracks, subtitles, excluded: [...excluded] }, { legacy: true })
+}
+async function initLibrary() {
+  db = await new Promise((resolve, reject) => {
+    const r = indexedDB.open('tingyu-media', 3)
+    r.onupgradeneeded = () => {
+      for (const store of ['albums', 'catalog', 'prefs', 'media'])
+        if (!r.result.objectStoreNames.contains(store)) r.result.createObjectStore(store)
+    }
+    r.onblocked = () => say('请关闭其他听屿窗口，再打开此页面。', 0)
+    r.onerror = () => reject(r.error)
+    r.onsuccess = () => resolve(r.result)
+  })
+  db.onversionchange = () => db.close()
+  const catalog = await tx(['catalog'], false, (s) => s.getAll())
+  const legacyIds = await tx(['albums'], false, (s) => s.getAllKeys())
+  for (const m of catalog) if (m.tracks) entries.set(m.id, m)
+  if (legacyIds.length) say('正在升级本机专辑，请保持听屿打开…', 0)
+  for (const id of legacyIds)
+    await migrate(
+      id,
+      catalog.find((m) => m.id === id),
+    )
+  if (legacyIds.length) say('旧版专辑已保留，已升级到新媒体库。')
+  await restoreAppearance()
+  const id = await getRecord('prefs', 'last')
+  if (entries.size) await activateAlbum(entries.has(id) ? id : entries.keys().next().value, false)
+}
+
+let working = false
+async function work(fn) {
+  if (working) return
+  working = true
+  const layout = document.querySelector('.layout')
+  layout.inert = d.inert = true
+  const slow = setTimeout(() => say('正在处理本机文件，请保持应用打开…', 0), 700)
+  try {
+    await fn()
+  } catch (e) {
+    failure(e)
+  } finally {
+    clearTimeout(slow)
+    if ($('msg').textContent.startsWith('正在处理')) say('')
+    layout.inert = d.inert = false
+    working = false
+  }
+}
+function wall() {
+  const term = $('search').value.toLowerCase().trim()
+  const albums = [...entries.values()].filter(
+    (m) =>
+      !term ||
+      m.name.toLowerCase().includes(term) ||
+      m.tracks.some((t) => displayName(t).toLowerCase().includes(term)),
+  )
+  const by = $('sort').value
+  albums.sort((x, y) =>
+    by === 'name'
+      ? x.name.localeCompare(y.name, 'zh-CN', { numeric: true })
+      : y[by === 'size' ? 'bytes' : 'updated'] - x[by === 'size' ? 'bytes' : 'updated'],
+  )
+  const grid = $('grid')
+  grid.replaceChildren()
+  $('welcome').hidden = !!entries.size
+  $('libraryHead').hidden = !entries.size
+  $('num').textContent = entries.size + ' 张'
+  if (entries.size && !albums.length) node(grid, 'p', '没有匹配的专辑或曲目。', 'hint')
+  for (const m of albums) {
+    const tile = node(grid, 'article', '', 'tile')
+    const item = button(
+      tile,
+      '',
+      () => work(() => activateAlbum(m.id)),
+      'item plain' + (m.id === albumId ? ' on' : ''),
+    )
+    const cover = node(item, 'img')
+    cover.src = m.thumb || defaultArt
+    cover.alt = ''
+    cover.loading = 'lazy'
+    node(item, 'b', m.name, 'ell')
+    node(item, 'small', visible(m).length + ' 首 · ' + bytes(m.bytes) + (m.temp ? ' · 临时' : ''), 'ell')
+    if (m.id === albumId) {
+      const tag = node(tile, 'span', '当前', 'badge')
+      tag.prepend(icon('audio-lines'))
+    }
+    tool(tile, 'ellipsis', '编辑 ' + m.name, () => editById(m.id), 'plain more')
+  }
+}
+$('search').oninput = $('sort').onchange = wall
+async function activateAlbum(id, navigate = true) {
+  if (id !== albumId) {
+    const data = await loadAlbum(id)
+    mount(data)
+    if (!data.temp) await savePreference('last', id)
+  }
+  if (navigate) page('player')
+}
+function editById(id) {
+  return work(async () => editor(id === albumId ? b : await loadAlbum(id)))
+}
+function refresh() {
+  if (view === 'library') wall()
+  if (view === 'space') usage()
+}
+async function saveAlbum(data) {
+  const next = await commit(data)
+  if (albumId === next.id) mount(next, true)
+  refresh()
+  return next
+}
+function change(data, delta, then) {
+  const scroll = d.scrollTop
+  return work(async () => {
+    const next = await saveAlbum({ ...data, ...delta })
+    if (then) {
+      then(next)
+      d.scrollTop = scroll
+    }
+  })
+}
+async function importAlbum(data) {
+  if (!data.tracks.length) return say('请选择包含音频的文件。给已有专辑补字幕或图片，请使用「追加文件」。')
+  if (data.name === '本地播放列表') data.name = displayName(data.tracks[0])
+  data.id = uuid()
+  try {
+    const next = await commit(data, { activate: true })
+    mount(next)
+    navigator.storage?.persist?.().catch(() => {})
+    say('专辑已保存 · ' + q.length + ' 首', 1600)
+  } catch (e) {
+    for (const entry of allFiles(data)) entry.uid ||= uuid()
+    data.temp = true
+    data.bytes = sizeOf(allFiles(data))
+    data.updated = Date.now()
+    entries.set(data.id, data)
+    mount(data)
+    say('未能写入存储，当前仅临时播放。请检查空间，并在编辑专辑中重试。', 7000)
+  }
+  page('player')
+}
+function pickFiles(id, fn) {
+  const input = $(id)
+  input.onchange = () => {
+    const list = [...input.files]
+    input.value = ''
+    if (list.length) work(() => fn(list))
+  }
+}
+for (const id of ['dir', 'multi']) pickFiles(id, async (files) => importAlbum(await readAlbum(files)))
+const supportsFolders = 'webkitdirectory' in $('dir')
+function chooseFiles(folder = false) {
+  if (d.open) d.close()
+  $(folder && supportsFolders ? 'dir' : 'multi').click()
+}
+$('open').onclick = () => chooseFiles(true)
+$('open').hidden = !supportsFolders
+$('pick').onclick = () => chooseFiles()
+function newMenu() {
+  sheet('导入专辑', '创建专辑时，一起选入音频、同名字幕和封面图。原文件不变。')
+  button(rows, '选文件新建专辑', () => chooseFiles(), 'primary', 'file-plus-2')
+  if (supportsFolders) button(rows, '导入文件夹', () => chooseFiles(true), '', 'folder-open')
+  if (b) {
+    node(rows, 'p', '也可以追加到「' + b.name + '」', 'hint')
+    appendButtons(rows, b)
+  }
+}
+$('files').onclick = newMenu
+function appendButtons(parent, data) {
+  for (const folder of supportsFolders ? [false, true] : [false]) {
+    const id = folder ? 'appendDir' : 'append'
+    button(
+      parent,
+      folder ? '追加文件夹' : '追加文件',
+      () => {
+        pickFiles(id, (list) => appendFiles(data, list))
+        $(id).click()
+      },
+      folder ? '' : 'primary',
+      folder ? 'folder-open' : 'plus',
+    )
+  }
+}
+async function appendFiles(data, files) {
+  const merged = await mergeAlbum(data, files)
+  async function finish(result, replaced = 0) {
+    if (!result.added && !replaced) {
+      editor(data)
+      return say('没有新增文件。可在编辑页替换同名文件。')
+    }
+    const next = await saveAlbum(result.data)
+    editor(next)
+    say('新增 ' + result.added + ' 个文件 · 替换 ' + replaced + ' 个 · 新关联 ' + result.linked + ' 首字幕')
+  }
+  if (!merged.conflicts.length) return finish(merged)
+  sheet('发现同名文件', '替换只更新听屿中的副本，不改变已有的排序。', () => editor(data))
+  node(rows, 'h3', '有 ' + merged.conflicts.length + ' 个同路径文件，另有 ' + merged.added + ' 个新文件')
+  for (const path of merged.conflicts) node(rows, 'p', path, 'hint')
+  button(actions, '跳过同名', () => work(() => finish(merged)), 'primary')
+  button(
+    actions,
+    '替换同名',
+    () => work(async () => finish(await mergeAlbum(data, files, true), merged.conflicts.length)),
+    'danger',
+  )
+}
+function exportList(data) {
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        {
+          name: data.name,
+          order: visible(data).map((t) => t.path),
+          excluded: data.excluded,
+          covers: data.covers,
+          interval: data.interval,
+        },
+        null,
+        2,
+      ),
+    ],
+    { type: 'application/json' },
+  )
+  const link = document.createElement('a')
+  link.download = 'manifest.json'
+  link.href = URL.createObjectURL(blob)
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+let previews = []
+function clearPreviews() {
+  for (const url of previews) URL.revokeObjectURL(url)
+  previews = []
+}
+function preview(parent, file, cls = 'thumb') {
+  const url = URL.createObjectURL(file)
+  previews.push(url)
+  const image = node(parent, 'img', '', cls)
+  image.alt = ''
+  image.loading = 'lazy'
+  image.src = url
+  image.onerror = () => {
+    image.onerror = null
+    image.src = defaultArt
+  }
+}
+const typeName = { tracks: '音频', subtitles: '字幕', images: '图片' }
+function statusOf(data, type, e) {
+  if (type === 'tracks') return data.excluded.includes(e.path) ? '已移出列表' : e.subPath || '无字幕'
+  if (type === 'subtitles') {
+    const count = data.tracks.filter((t) => t.subPath === e.path).length
+    return count ? '已关联 ' + count + ' 首' : '未关联'
+  }
+  return data.covers[0] === e.path ? '专辑封面' : data.covers.includes(e.path) ? '轮播中' : '未使用'
+}
+function editor(data, tab = 'tracks') {
+  sheet('编辑专辑', '更改仅保存在听屿。点击文件可编辑或替换，移出列表的曲目可在这里恢复。')
+  clearPreviews()
+  appendButtons(actions, data)
+  if (data.temp) button(actions, '重试保存', () => change(data, {}, editor))
+  const nameBox = node(rows, 'div', '', 'bar')
+  const input = node(nameBox, 'input', '', 'flex')
+  input.type = 'text'
+  input.value = data.name
+  input.setAttribute('aria-label', '专辑名称')
+  button(nameBox, '改名', () => {
+    if (input.value.trim()) change(data, { name: input.value.trim() }, (n) => editor(n, tab))
+  })
+  const nav = node(rows, 'div', '', 'tabs')
+  for (const type of groups)
+    button(
+      nav,
+      typeName[type] + ' ' + data[type].length,
+      () => editor(data, type),
+      type === tab ? 'primary' : '',
+    )
+  const menus = node(rows, 'div', '', 'tools')
+  if (tab === 'tracks') button(menus, '播放顺序', () => playlist(data), 'plain link', 'list-music')
+  if (tab === 'images') button(menus, '封面与轮播', () => photoPanel(data), 'plain link', 'images')
+  button(menus, '管理空间', () => manage(data), 'plain link', 'hard-drive')
+  if (!data[tab].length) node(rows, 'p', '暂无' + typeName[tab] + '，可以从上方追加文件。', 'hint')
+  for (const e of data[tab]) {
+    const row = node(rows, 'div', '', 'row')
+    if (tab === 'images') preview(row, e.file)
+    const item = button(row, '', () => detail(data, tab, e), 'plain item')
+    node(item, 'b', e.title || e.path, 'ell')
+    node(item, 'small', bytes(e.file.size) + ' · ' + statusOf(data, tab, e), 'ell')
+    tool(row, 'pencil', '编辑 ' + e.path, () => detail(data, tab, e))
+  }
+  const bottom = node(rows, 'div', '', 'tools')
+  button(bottom, '导出清单', () => exportList(data), 'plain', 'download')
+  button(bottom, '删除专辑', () => removeAlbum(data.id), 'plain danger', 'trash-2')
+}
+function detail(data, type, e) {
+  const back = () => editor(data, type)
+  sheet('编辑' + typeName[type], '编辑和替换只改变听屿中的本机副本。', back)
+  clearPreviews()
+  node(rows, 'h3', e.path)
+  node(rows, 'small', bytes(e.file.size) + ' · ' + statusOf(data, type, e))
+  const form = node(rows, 'div', '', 'form')
+  if (type === 'tracks') {
+    node(form, 'label', '曲目显示名')
+    const name = node(form, 'input')
+    name.type = 'text'
+    name.value = displayName(e)
+    name.setAttribute('aria-label', '曲目显示名')
+    node(form, 'label', '关联字幕')
+    const select = node(form, 'select')
+    select.setAttribute('aria-label', '关联字幕')
+    select.add(new Option('自动匹配', 'auto'))
+    select.add(new Option('不使用字幕', ''))
+    for (const s of data.subtitles) select.add(new Option(s.path, s.path))
+    select.value = e.subPath ?? 'auto'
+    button(
+      form,
+      '保存更改',
+      () => {
+        const tracks = data.tracks.map((t) =>
+          t === e
+            ? { ...e, title: name.value.trim(), subPath: select.value === 'auto' ? null : select.value }
+            : t,
+        )
+        change(data, { tracks: linkAlbumSubtitles(tracks, data.subtitles) }, editor)
+      },
+      'primary',
+    )
+    const hidden = data.excluded.includes(e.path)
+    button(form, hidden ? '恢复到播放列表' : '移出播放列表', () => toggleTrack(data, e, editor)).disabled =
+      !hidden && visible(data).length < 2
+  } else if (type === 'images') {
+    preview(form, e.file, 'preview')
+    button(
+      form,
+      '设为专辑封面',
+      () =>
+        change(data, { covers: [e.path, ...data.covers.filter((p) => p !== e.path)] }, (n) =>
+          editor(n, type),
+        ),
+      'primary',
+    )
+  } else {
+    const times = node(form, 'p', '', 'hint')
+    e.file.text().then((text) => {
+      const cues = parseLyrics(text, e.file.name)
+      times.textContent =
+        cues.length +
+        ' 句 · ' +
+        cues
+          .slice(0, 3)
+          .map((c) => c.text)
+          .join(' / ')
+          .slice(0, 200)
+    })
+    button(
+      form,
+      '编辑字幕文本',
+      () =>
+        work(async () => {
+          const text = await e.file.text()
+          sheet('编辑字幕文本', '直接修改时间轴和文字。保存只更新本机的「' + e.path + '」。', () =>
+            detail(data, type, e),
+          )
+          const input = node(rows, 'textarea')
+          input.setAttribute('aria-label', '字幕文本')
+          input.value = text
+          input.spellcheck = false
+          input.autocapitalize = 'off'
+          const status = node(rows, 'p', '', 'hint')
+          const save = button(
+            rows,
+            '保存字幕',
+            () => {
+              const file = new File([input.value], e.file.name, { type: e.file.type || 'text/plain' })
+              const subtitles = data.subtitles.map((s) => (s === e ? { ...s, file, uid: null } : s))
+              change(data, { subtitles, tracks: linkAlbumSubtitles(data.tracks, subtitles) }, (n) =>
+                editor(n, type),
+              )
+            },
+            'primary',
+          )
+          input.oninput = () => {
+            const count = parseLyrics(input.value, e.file.name).length
+            save.disabled = !count
+            status.textContent = count ? '识别到 ' + count + ' 句字幕' : '未识别到时间轴，请检查字幕格式。'
+          }
+          input.oninput()
+        }),
+      '',
+      'pencil',
+    )
+    button(
+      form,
+      '关联到曲目',
+      () => {
+        sheet('选择曲目', '所选曲目将使用「' + e.path + '」。', () => detail(data, type, e))
+        for (const t of data.tracks) {
+          const row = node(rows, 'div', '', 'row')
+          button(
+            row,
+            displayName(t),
+            () =>
+              change(
+                data,
+                { tracks: data.tracks.map((x) => (x === t ? { ...t, sub: e.file, subPath: e.path } : x)) },
+                (n) => editor(n, type),
+              ),
+            'plain item',
+          )
+        }
+      },
+      'primary',
+    )
+  }
+  button(
+    form,
+    '替换' + typeName[type],
+    () => {
+      const input = $('replace')
+      input.accept =
+        type === 'images' ? 'image/*' : type === 'tracks' ? 'audio/*,.m4b,.flac,.ogg,.webm,.mp4' : ''
+      pickFiles('replace', async ([file]) => {
+        if (!albumFiles([file])[type].length) return say('请选择支持的' + typeName[type] + '文件。')
+        const path = e.path.slice(0, e.path.lastIndexOf('/') + 1) + file.name
+        if (data[type].some((x) => x !== e && albumPathKey(x.path) === albumPathKey(path)))
+          return say('已有同名文件，请直接编辑对应文件。')
+        const renamed = (p) => (p === e.path ? path : p)
+        const next = {
+          ...data,
+          [type]: data[type].map((x) => (x === e ? { ...e, path, file, uid: null } : x)),
+        }
+        if (type === 'tracks') next.excluded = data.excluded.map(renamed)
+        if (type === 'images') next.covers = data.covers.map(renamed)
+        if (type === 'subtitles')
+          next.tracks = next.tracks.map((t) => ({ ...t, subPath: renamed(t.subPath) }))
+        next.tracks = linkAlbumSubtitles(next.tracks, next.subtitles)
+        editor(await saveAlbum(next), type)
+      })
+      input.click()
+    },
+    '',
+    'refresh-cw',
+  )
+  const last = type === 'tracks' && visible(data).length === 1 && !data.excluded.includes(e.path)
+  button(
+    form,
+    '删除本机副本',
+    () => removeFiles(data, [e], (n) => editor(n, type)),
+    'danger',
+    'trash-2',
+  ).disabled = last
+  if (last) node(form, 'small', '至少保留一首可播放曲目。要清空专辑，请删除整张专辑。')
+}
+function toggleTrack(data, t, then) {
+  const excluded = data.excluded.includes(t.path)
+    ? data.excluded.filter((p) => p !== t.path)
+    : [...data.excluded, t.path]
+  change(data, { excluded }, then)
+}
+function playlist(data) {
+  sheet('播放列表', '移出列表的曲目仍在专辑内，可在「编辑专辑」中恢复。', () => editor(data))
+  const list = visible(data)
+  const reorder = () =>
+    change(
+      data,
+      { tracks: [...list, ...data.tracks.filter((t) => data.excluded.includes(t.path))] },
+      playlist,
+    )
+  button(
+    actions,
+    '一键倒序',
+    () => {
+      list.reverse()
+      reorder()
+    },
+    '',
+    'arrow-up-down',
+  )
+  button(actions, '编辑专辑', () => editor(data), '', 'pencil')
+  list.forEach((t, i) => {
+    const row = node(rows, 'div', '', 'row')
+    const pick = () => {
+      d.close()
+      if (albumId !== data.id) {
+        mount(data)
+        if (!data.temp) savePreference('last', data.id)
+      }
+      page('player')
+      select(t)
+    }
+    button(row, i + 1 + '　' + displayName(t), pick, 'plain item' + (t.uid === track?.uid ? ' on' : ''))
+    for (const n of [-1, 1])
+      tool(row, n < 0 ? 'arrow-up' : 'arrow-down', n < 0 ? '上移' : '下移', () => {
+        ;[list[i], list[i + n]] = [list[i + n], list[i]]
+        reorder()
+      }).disabled = !list[i + n]
+    tool(row, 'minus', '移出列表', () => toggleTrack(data, t, playlist)).disabled = list.length === 1
+  })
+}
+function photoPanel(data) {
+  sheet('封面与轮播', '第一张是专辑封面，按勾选顺序循环。全部取消后使用默认八芒星。', () =>
+    editor(data, 'images'),
+  )
+  clearPreviews()
+  button(actions, '管理图片', () => editor(data, 'images'), '', 'images')
+  button(actions, '默认封面', () => change(data, { covers: [] }, photoPanel))
+  const label = node(rows, 'label', '每 ', 'row')
+  const sec = node(label, 'input')
+  sec.type = 'number'
+  sec.min = 1
+  sec.max = 86400
+  sec.value = data.interval
+  sec.setAttribute('aria-label', '轮播间隔')
+  label.append(' 秒换图')
+  sec.onchange = () => change(data, { interval: Math.min(86400, Math.max(1, +sec.value)) }, photoPanel)
+  if (!data.images.length) node(rows, 'p', '还没有图片。进入「管理图片」追加封面。', 'hint')
+  for (const im of data.images) {
+    const row = node(rows, 'label', '', 'row')
+    preview(row, im.file)
+    node(row, 'span', im.path, 'flex')
+    const i = data.covers.indexOf(im.path)
+    if (i >= 0) node(row, 'small', i ? '第 ' + (i + 1) + ' 张' : '封面')
+    const box = node(row, 'input')
+    box.type = 'checkbox'
+    box.checked = i >= 0
+    box.onchange = () =>
+      change(
+        data,
+        { covers: box.checked ? [...data.covers, im.path] : data.covers.filter((p) => p !== im.path) },
+        photoPanel,
+      )
+  }
+}
+
+function bytes(n) {
+  if (n < 1024) return n + ' B'
+  const i = Math.min(4, Math.floor(Math.log2(n) / 10))
+  return +(n / 1024 ** i).toFixed(2) + ' ' + ['B', 'KB', 'MB', 'GB', 'TB'][i]
+}
+function removeAlbum(id) {
+  const m = entries.get(id)
+  if (
+    !confirm(
+      '确定删除「' +
+        m.name +
+        '」的整张专辑和内部清单？将移除 ' +
+        bytes(m.bytes) +
+        ' 的本机媒体副本，不影响原文件。',
+    )
+  )
+    return
+  work(async () => {
+    await deleteAlbum(id)
+    if (d.open) d.close()
+    if (albumId === id) {
+      unmount()
+      if (entries.size) await activateAlbum(entries.keys().next().value, false)
+      if (view === 'player') page('library')
+    }
+    refresh()
+    say('已删除专辑副本 · ' + bytes(m.bytes))
+  })
+}
+function removeFiles(data, items, then) {
+  const chosen = new Set(items.map((e) => e.uid))
+  const keep = (e) => !chosen.has(e.uid)
+  if (!visible(data).some(keep)) return say('至少保留一首可播放曲目。')
+  const amount = bytes(sizeOf(items))
+  const desc = items.length === 1 ? items[0].path : items.length + ' 个文件'
+  if (
+    !confirm('删除「' + desc + '」的本机副本（' + amount + '）？相应字幕或封面关联也会移除。原文件不变。')
+  )
+    return
+  const subtitles = data.subtitles.filter(keep),
+    images = data.images.filter(keep)
+  const tracks = data.tracks
+    .filter(keep)
+    .map((t) =>
+      t.subPath && !subtitles.some((e) => e.path === t.subPath) ? { ...t, subPath: null, sub: null } : t,
+    )
+  const covers = data.covers.filter((path) => images.some((e) => e.path === path))
+  const excluded = data.excluded.filter((path) => tracks.some((e) => e.path === path))
+  change(data, { tracks, subtitles, images, covers, excluded }, (next) => {
+    then(next)
+    say('已移除 ' + amount + ' 的媒体副本')
+  })
+}
+function candidates(data) {
+  return [
+    ...data.tracks.filter((t) => data.excluded.includes(t.path)),
+    ...data.subtitles.filter((e) => !data.tracks.some((t) => t.subPath === e.path)),
+    ...data.images.filter((e) => !data.covers.includes(e.path)),
+  ]
+}
+function manage(data) {
+  sheet('管理空间', '清理只影响当前专辑的内部副本。未勾选的文件会保留。', () => editor(data))
+  node(rows, 'h3', data.name + ' · ' + bytes(data.bytes))
+  for (const type of groups) {
+    const row = node(rows, 'div', '', 'row')
+    node(row, 'span', typeName[type] + ' · ' + data[type].length)
+    node(row, 'small', bytes(sizeOf(data[type])))
+    button(row, '查看文件', () => editor(data, type), 'link')
+  }
+  const files = candidates(data)
+  if (files.length) {
+    node(rows, 'p', '可选清理 · ' + bytes(sizeOf(files)), 'hint')
+    const checked = new Set()
+    const control = node(rows, 'div', '', 'bar')
+    const pick = button(control, '全选', () => {
+      const on = checked.size !== files.length
+      boxes.forEach((box, i) => {
+        box.checked = on
+        if (on) checked.add(files[i])
+        else checked.delete(files[i])
+      })
+      count()
+    })
+    const clear = button(control, '', () => removeFiles(data, [...checked], manage), 'danger')
+    function count() {
+      pick.textContent = checked.size === files.length ? '取消全选' : '全选'
+      clear.disabled = !checked.size
+      clear.textContent = '清理所选 · ' + bytes(sizeOf([...checked]))
+    }
+    const boxes = files.map((e) => {
+      const row = node(rows, 'label', '', 'row')
+      const box = node(row, 'input')
+      box.type = 'checkbox'
+      box.onchange = () => {
+        if (box.checked) checked.add(e)
+        else checked.delete(e)
+        count()
+      }
+      const copy = node(row, 'span', '', 'flex')
+      node(copy, 'b', e.path)
+      node(
+        copy,
+        'small',
+        data.tracks.includes(e) ? '已移出播放列表' : data.images.includes(e) ? '未用于轮播' : '未关联字幕',
+      )
+      node(row, 'small', bytes(e.file.size))
+      return box
+    })
+    count()
+  } else node(rows, 'p', '没有已移出的曲目、未关联字幕或闲置图片。', 'hint')
+  button(rows, '删除整张专辑', () => removeAlbum(data.id), 'plain danger', 'trash-2')
+}
+async function usage() {
+  const albums = [...entries.values()].filter((m) => !m.temp).sort((a, b) => b.bytes - a.bytes)
+  const summary = $('summary'),
+    list = $('usage')
+  summary.replaceChildren()
+  list.replaceChildren()
+  const numbers = groups.map((type) => albums.reduce((n, m) => n + sizeOf(m[type]), 0))
+  numbers.push(backgroundFile?.size || 0)
+  const total = numbers.reduce((a, b) => a + b, 0)
+  const names = ['音频', '字幕', '图片', '背景'],
+    colors = ['var(--accent)', '#2aae9f', '#d88a5a', '#ad7de2']
+  node(summary, 'small', '本机媒体 · ' + albums.length + ' 张专辑')
+  const line = node(summary, 'div')
+  node(line, 'strong', bytes(total))
+  const meter = node(summary, 'div', '', 'meter')
+  const legend = node(summary, 'div', '', 'legend')
+  numbers.forEach((n, i) => {
+    const part = node(meter, 'span')
+    part.style.width = (total ? (n / total) * 100 : 0) + '%'
+    part.style.background = colors[i]
+    const label = node(legend, 'span')
+    node(label, 'i', '', 'dot').style.background = colors[i]
+    label.append(names[i] + ' ' + bytes(n))
+  })
+  const info = node(summary, 'p', '仅统计文件内容，不含缩略图、清单和应用缓存。', 'hint')
+  if (backgroundFile) button(summary, '管理背景图片', () => page('appearance'), 'plain link')
+  for (const m of albums) {
+    const card = node(list, 'div', '', 'albumUsage')
+    const row = node(card, 'div', '', 'bar')
+    const img = node(row, 'img', '', 'thumb')
+    img.src = m.thumb || defaultArt
+    img.alt = ''
+    const detail = node(row, 'div', '', 'flex')
+    node(detail, 'b', m.name, 'ell')
+    node(
+      detail,
+      'small',
+      m.tracks.length + ' 个音频 · ' + m.subtitles.length + ' 份字幕 · ' + m.images.length + ' 张图片',
+    )
+    node(row, 'b', bytes(m.bytes))
+    const tools = node(card, 'div', '', 'tools')
+    const count = candidates(m).length
+    button(
+      tools,
+      count ? '管理 · ' + count + ' 项可选清理' : '管理文件',
+      () => work(async () => manage(albumId === m.id ? b : await loadAlbum(m.id))),
+      'link',
+    )
+    button(tools, '删除专辑', () => removeAlbum(m.id), 'danger')
+  }
+  if (!albums.length) node(list, 'small', '还没有保存到本机的专辑。')
+  const storage = navigator.storage
+  $('persist').hidden = !storage?.persist
+  if (storage?.persisted && (await storage.persisted().catch(() => false))) {
+    $('persist').hidden = true
+    node(summary, 'small', '浏览器已允许持久存储。')
+  }
+  if (storage?.estimate) {
+    const est = await storage.estimate().catch(() => null)
+    if (est?.quota && Number.isFinite(est.usage))
+      info.textContent +=
+        ' 浏览器估算本站已用 ' +
+        bytes(est.usage) +
+        '，配额剩余约 ' +
+        bytes(Math.max(0, est.quota - est.usage)) +
+        '。'
+  }
+}
+$('persist').onclick = async () => {
+  const ok = await navigator.storage.persist().catch(() => false)
+  say(ok ? '已获持久存储权限。' : '浏览器未授予持久存储权限，请保留原始文件。')
+  usage()
+}
+
+const palettes = [
+  ['云母', '#4153b4', '#e6f0ff', 'url("pearl-bg.png") center/100% 100%'],
+  ['晴湾', '#046690', '#d4f6ff', 'linear-gradient(138deg,#abf0fa,#f1fbff 45%,#b8d6ff)'],
+  ['杏桃', '#a2423f', '#ffe7d4', 'linear-gradient(135deg,#ffd6bd,#fff5e6 50%,#ffcada)'],
+  ['薄荷', '#08715d', '#daf5dc', 'linear-gradient(145deg,#b2efce,#fbfff0 52%,#b6e7dc)'],
+  ['藤花', '#714398', '#f9dffa', 'linear-gradient(145deg,#f5c8ee,#fcf6ff 50%,#d4c1ff)'],
+  ['星夜', '#b9c4ff', '#1c2346', 'linear-gradient(146deg,#1c2346,#202842 45%,#453160)', true],
+]
+let appearance = { theme: 0, blur: 16 },
+  backgroundFile,
+  backgroundURL
+const rootStyle = document.documentElement.style
+function applyTheme() {
+  const [name, accent, tint, sky, dark] = palettes[appearance.theme]
+  rootStyle.setProperty('--sky', sky)
+  rootStyle.setProperty('--accent', accent)
+  rootStyle.setProperty('--blur', appearance.blur + 'px')
+  document.documentElement.classList.toggle('dark', !!dark)
+  document.querySelector('meta[name="theme-color"]').content = tint
+  $('amount').textContent = appearance.blur + ' px'
+  $('blur').value = appearance.blur
+  $('blur').disabled = !backgroundFile
+  $('removeBg').hidden = !backgroundFile
+  $('bgInfo').textContent = backgroundFile
+    ? '本机背景 · ' + bytes(backgroundFile.size)
+    : '选择图片后可以调整模糊程度'
+  $('swatches').replaceChildren()
+  palettes.forEach(([label, color, tint, gradient, isDark], index) => {
+    const selected = appearance.theme === index
+    const el = button(
+      $('swatches'),
+      label,
+      () => setAppearance({ ...appearance, theme: index }),
+      'swatch' + (selected ? ' on' : ''),
+      selected ? 'check' : '',
+    )
+    el.style.background = gradient
+    el.style.color = color
+    el.setAttribute('aria-pressed', String(selected))
+  })
+}
+function setPhoto(file) {
+  if (backgroundURL) URL.revokeObjectURL(backgroundURL)
+  backgroundFile = file
+  backgroundURL = file ? URL.createObjectURL(file) : ''
+  document.body.classList.toggle('photo', !!file)
+  rootStyle.setProperty('--photo', file ? 'url("' + backgroundURL + '")' : 'none')
+  applyTheme()
+}
+async function restoreAppearance() {
+  appearance = (await getRecord('prefs', 'appearance')) || appearance
+  setPhoto(await getRecord('prefs', 'background'))
+}
+async function setAppearance(next) {
+  appearance = next
+  applyTheme()
+  await savePreference('appearance', next)
+}
+$('resetTheme').onclick = async () => {
+  if (backgroundFile && !confirm('恢复云母主题并移除本机背景副本？')) return
+  await savePreference('background', null)
+  setPhoto(null)
+  await setAppearance({ theme: 0, blur: 16 })
+}
+$('chooseBg').onclick = () => $('wallInput').click()
+pickFiles('wallInput', async ([file]) => {
+  await fileImage(file)
+  await savePreference('background', file)
+  setPhoto(file)
+})
+$('removeBg').onclick = async () => {
+  await savePreference('background', null)
+  setPhoto(null)
+}
+$('blur').oninput = (e) => {
+  appearance.blur = +e.target.value
+  rootStyle.setProperty('--blur', appearance.blur + 'px')
+  $('amount').textContent = appearance.blur + ' px'
+}
+$('blur').onchange = () => savePreference('appearance', appearance)
+function installHelp() {
+  sheet('离线和安装指南', '听屿 · 3.0　媒体与外观设置只保存在当前设备。')
+  node(rows, 'h3', 'iPhone 与 iPad')
+  node(
+    rows,
+    'p',
+    '用 Safari 打开本站，点「共享」→「添加到主屏幕」。如有「作为网页 App 打开」，请开启，再点「添加」。',
+    'hint',
+  )
+  node(
+    rows,
+    'p',
+    '首次从主屏幕联网打开，等到显示「应用可离线启动」。导入专辑后即可断网播放。不要清除网站数据，原始文件请另行保留。',
+    'hint',
+  )
+  node(rows, 'p', '在专辑封面下点「⋯」可以追加文件、更改字幕和管理副本。', 'hint')
+}
+$('help').onclick = $('state').onclick = installHelp
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      const installing = reg.installing
+      installing?.addEventListener('statechange', () => {
+        if (installing.state === 'redundant' && !reg.active)
+          caption($('state'), '离线准备失败，请检查可用空间', 'circle-help')
+      })
+      return navigator.serviceWorker.ready
+    })
+    .then(() => caption($('state'), '应用可离线启动', 'cloud-check'))
+    .catch(() => caption($('state'), '离线准备失败，请联网重试', 'circle-help'))
+} else caption($('state'), '请通过 HTTPS 安装', 'circle-help')
+applyTheme()
+page('library')
+const ready = work(async () => {
+  try {
+    await initLibrary()
+  } finally {
+    page(b ? 'player' : 'library')
+  }
+})
+
+</script></body></html>
