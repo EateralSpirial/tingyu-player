@@ -1,4 +1,4 @@
-const prefix='tingyu:'+self.registration.scope+':',version=prefix+'5b39ddd9e286'
+const prefix='tingyu:'+self.registration.scope+':',version=prefix+'e49c332b0982'
 const files=["index.html", "app.webmanifest", "star180.png", "star192.png", "star512.png", "pearl-bg.png"]
 const base=self.registration.scope
 // On engines without writable Cache Storage, persist the same small app shell in IndexedDB.
@@ -18,17 +18,17 @@ function shell(data){
  })
 }
 self.addEventListener('message',event=>{
- if(event.data==='tingyu-version')event.ports[0]?.postMessage({release:'3.1',build:'5b39ddd9e286'})
+ if(event.data==='tingyu-version')event.ports[0]?.postMessage({release:'3.2',build:'e49c332b0982'})
 })
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Keep the old worker active unless all files and the matching page are available.
  const data=await Promise.all(files.map(async path=>{
    const url=new URL(path,base)
-   url.searchParams.set('build','5b39ddd9e286')
+   url.searchParams.set('build','e49c332b0982')
    const r=await fetch(url,{cache:'no-store'})
    if(!r.ok)throw Error('Offline resource missing')
    const body=await r.arrayBuffer()
-   if(path==='index.html'&&!new TextDecoder().decode(body).includes('5b39ddd9e286'))throw Error('Release mismatch')
+   if(path==='index.html'&&!new TextDecoder().decode(body).includes('e49c332b0982'))throw Error('Release mismatch')
    return {body,type:r.headers.get('content-type')}
  }))
  try{

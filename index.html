@@ -956,6 +956,499 @@ textarea {
 #actions:has([data-update]) {
   justify-content: space-between;
 }
+/* begin pair styles */
+/* Two synchronized file columns, with a scrollable lane on either side of the SVG. */
+#pairDialog {
+  --rail-gap: clamp(86px, 16vw, 195px);
+  --wire: #5970cd;
+  --pair-glass: color-mix(in srgb, var(--glass) 86%, transparent);
+  width: min(1060px, 96vw);
+  max-width: none;
+  height: min(89dvh, 860px);
+  max-height: none;
+  margin: auto;
+  border-radius: 26px;
+  inset: 0;
+  overflow: hidden;
+  padding: 0 24px;
+  text-align: left;
+  font:
+    15px/1.45 'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 24px 100px #0c143b32;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pairDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#pairDialog button,
+#pairDialog input,
+#pairDialog select {
+  font-family: inherit;
+  margin: 0;
+}
+#pairDialog button {
+  min-height: 39px;
+  white-space: nowrap;
+}
+#pairDialog .pair-top,
+.pair-switch,
+.pair-toolbar,
+.pair-foot,
+.pair-heading,
+.pair-columns label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}
+.pair-top {
+  padding: 17px 0 10px;
+}
+.pair-heading {
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+}
+.pair-heading h2 {
+  font-size: 22px;
+  white-space: nowrap;
+}
+.pair-heading small,
+.pair-name b,
+.pair-name small,
+.pair-photo small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pair-heading small {
+  max-width: 42vw;
+}
+.pair-switch {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+#pairDialog .pair-switch button {
+  padding: 5px 4px 10px;
+  margin-right: 10px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+#pairDialog .pair-switch button.on {
+  border-color: var(--accent);
+  background: none;
+}
+#pairCount {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 650;
+}
+#pairGraphPane,
+#pairImagePane {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#pairMode {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+}
+.pair-spacer {
+  flex: 1;
+}
+.pair-toolbar {
+  flex-wrap: wrap;
+}
+#pairRule,
+#pairImagePane > small {
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pair-columns,
+#pairCanvas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rail-gap);
+}
+.pair-columns {
+  flex: none;
+  padding-bottom: 10px;
+}
+.pair-columns label {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.pair-columns input {
+  border: 1px solid var(--line);
+  background: var(--glass);
+  padding: 6px 10px;
+  width: min(62%, 220px);
+  height: 34px;
+  font-size: 14px;
+  border-radius: 11px;
+}
+#pairCanvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.pair-lane {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  touch-action: pan-y;
+}
+#pairTracks {
+  direction: rtl;
+}
+#pairTracks > * {
+  direction: ltr;
+}
+#pairDialog .pair-track,
+#pairDialog .pair-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--pair-glass);
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  height: 64px;
+  margin-bottom: 8px;
+  position: relative;
+  color: var(--ink);
+  overflow: hidden;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+  transform: none;
+}
+#pairDialog .pair-sub {
+  flex-direction: row-reverse;
+}
+.pair-name {
+  min-width: 0;
+  padding: 0 0 0 14px;
+}
+.pair-sub .pair-name {
+  padding: 0 14px 0 0;
+}
+.pair-name b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pair-name small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.pair-dot {
+  width: 46px;
+  height: 100%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.pair-dot:before {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--muted);
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.pair-linked .pair-dot:before {
+  background: var(--wire);
+  border-color: var(--wire);
+  box-shadow:
+    inset 0 0 0 3px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--wire) 12%, transparent);
+}
+#pairDialog :is(.pair-selected, .pair-target) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--accent);
+}
+#pairDialog .pair-target {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#pairDialog :is(.pair-selected, .pair-target) .pair-dot:before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+#pairWires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+#pairWires path {
+  stroke: var(--wire);
+  stroke-width: 2;
+  opacity: 0.68;
+  fill: none;
+  stroke-linecap: round;
+}
+#pairWires .pair-dim {
+  opacity: 0.3;
+}
+#pairWires .pair-strong,
+#pairWires .pair-live {
+  stroke-width: 3;
+  opacity: 1;
+  stroke: var(--accent);
+}
+#pairWires .pair-live {
+  stroke-dasharray: 6 4;
+}
+.pair-drag {
+  cursor: crosshair;
+}
+.pair-foot {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.pair-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  max-height: 72px;
+  overflow: auto;
+}
+#pairUnlink:not(:disabled) {
+  color: var(--danger);
+}
+#pairGallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  align-content: start;
+  overflow: auto;
+  gap: 14px;
+  min-height: 0;
+  padding: 4px 3px 24px;
+}
+#pairGallery .pair-photo {
+  padding: 5px;
+  position: relative;
+  display: block;
+  text-align: left;
+}
+.pair-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.pair-photo span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 13px;
+  padding: 2px 9px;
+  border-radius: 9px;
+}
+.pair-photo span:empty {
+  display: none;
+}
+.pair-photo[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+.pair-photo small {
+  padding: 6px 4px 4px;
+}
+#pairSeconds {
+  width: 70px;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: var(--glass);
+}
+.pair-empty {
+  padding: 22px 6px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.dark #pairDialog {
+  --wire: #97a9ff;
+}
+#pairOpen {
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  #pairDialog {
+    --rail-gap: clamp(30px, 10vw, 65px);
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(5px, env(safe-area-inset-bottom));
+  }
+  #pairDialog .pair-top {
+    padding: 6px 0 5px;
+  }
+  .pair-heading {
+    display: block;
+    overflow: hidden;
+  }
+  .pair-heading h2 {
+    font-size: 19px;
+  }
+  .pair-heading small {
+    max-width: 100%;
+  }
+  #pairDialog .pair-switch {
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+  #pairDialog button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .pair-spacer {
+    display: none;
+  }
+  .pair-toolbar {
+    gap: 5px;
+  }
+  #pairDialog .pair-toolbar button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  #pairMode {
+    padding: 6px;
+    font-size: 16px;
+    max-width: 125px;
+    height: 39px;
+  }
+  .pair-columns label {
+    display: block;
+    font-size: 13px;
+  }
+  .pair-columns input {
+    width: 100%;
+    display: block;
+    font-size: 16px;
+    padding: 3px 7px;
+  }
+  #pairDialog .pair-columns input {
+    margin-top: 4px;
+  }
+  .pair-name {
+    padding-left: 7px;
+  }
+  .pair-sub .pair-name {
+    padding-right: 7px;
+  }
+  .pair-name b {
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.32;
+    word-break: break-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .pair-name small {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  #pairDialog .pair-track,
+  #pairDialog .pair-sub {
+    height: 69px;
+    border-radius: 12px;
+  }
+  .pair-dot {
+    width: 36px;
+  }
+  #pairRule {
+    margin: 5px 0;
+    font-size: 12px;
+  }
+  .pair-foot {
+    padding: 8px 0;
+  }
+  .pair-info {
+    font-size: 12px;
+    max-height: 50px;
+  }
+  #pairGallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .manage:has(#pairOpen) {
+    gap: 5px;
+  }
+  .manage:has(#pairOpen) button {
+    font-size: 12px;
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  .manage:has(#pairOpen) svg {
+    width: 16px;
+  }
+}
+@media (max-height: 530px) {
+  #pairDialog {
+    height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+    padding: 0 max(14px, env(safe-area-inset-left)) 0 max(14px, env(safe-area-inset-right));
+  }
+  #pairDialog .pair-top {
+    padding: 4px 0;
+  }
+  #pairRule {
+    display: none;
+  }
+  .pair-switch {
+    margin-bottom: 4px;
+  }
+  .pair-columns {
+    padding: 5px 0;
+  }
+  .pair-columns b {
+    display: none;
+  }
+  .pair-columns input {
+    width: 100%;
+  }
+  .pair-foot {
+    padding: 4px 0;
+  }
+}
+/* end pair styles */
 </style>
 </head>
 <body>
@@ -1176,7 +1669,7 @@ SOFTWARE.
 <div id="welcome" hidden>
 <div class="record"><span></span><img src="star512.png" alt=""></div>
 <h1>把文件夹变成专辑</h1>
-<p>选入音频、字幕与图片，听屿会自动匹配同名歌词。</p>
+<p>选入音频、字幕与图片，支持自动配对和手动连线。</p>
 <div class="tools"><button class="primary" id="pick" data-icon="file-plus-2">选择文件</button>
 <button id="open" data-icon="folder-open">导入文件夹</button></div>
 <small>仅保存在此设备 · 支持离线播放</small>
@@ -1201,7 +1694,7 @@ SOFTWARE.
 <button id="next" class="plain" aria-label="下一首" data-icon="skip-forward"></button>
 <button id="speed" class="plain">1×</button>
 </div>
-<div class="tools manage"><button id="photos" data-icon="images">封面轮播</button><button id="queue" data-icon="list-music">播放列表</button></div>
+<div class="tools manage"><button id="pairOpen" data-icon="captions">字幕连线</button><button id="photos" data-icon="images">封面轮播</button><button id="queue" data-icon="list-music">播放列表</button></div>
 </div>
 <aside id="side"><div id="asideHint"><h3>播放列表</h3><div id="asideList"></div></div></aside>
 </section>
@@ -1240,14 +1733,636 @@ SOFTWARE.
 </dialog>
 <div id="msg" role="status"></div>
 <script>
+/* begin pair scripts */
+// Shared by the WebView2 desktop app and the offline browser app.
+const PairMatch = (() => {
+  const language =
+    /[. _-](?:[a-z]{2,3}(?:[-_](?:[a-z]{2,4}|\d{3}))*|中文|简体|繁体|英文|双语|中英|中英双语|english|chinese)$/i
+  const formats = ['vtt', 'srt', 'lrc']
+
+  function describe(item, index) {
+    const path = item.path.replace(/\\/g, '/').normalize('NFKC').toLowerCase()
+    const dir = path.slice(0, path.lastIndexOf('/') + 1)
+    const name = path.slice(dir.length)
+    const stem = name.replace(/\.[^.]+$/, '')
+    const base = stem.replace(language, '')
+    // Keep decimal runs as strings. 000 is an ID, and long IDs must not be rounded.
+    const digits = (stem.match(/\d+/g) || []).map((n) => n.replace(/^0+(?=\d)/, ''))
+    return {
+      item,
+      dir,
+      stem,
+      base: base === stem ? '' : base,
+      digits,
+      number: digits.join('.'),
+      order: Number.isFinite(item.discovery) ? item.discovery : index,
+      index,
+      format: formats.indexOf(name.slice(stem.length + 1)),
+    }
+  }
+
+  const discovery = (a, b) => a.order - b.order || a.index - b.index
+  function numeric(a, b) {
+    const x = a.digits,
+      y = b.digits
+    if (!x.length || !y.length) return Number(!x.length) - Number(!y.length) || discovery(a, b)
+    for (let i = 0; i < Math.min(x.length, y.length); i++) {
+      if (x[i] !== y[i]) return x[i].length - y[i].length || (x[i] < y[i] ? -1 : 1)
+    }
+    return x.length - y.length || discovery(a, b)
+  }
+
+  function sort(items, mode = 'smart') {
+    return items
+      .map(describe)
+      .sort(mode === 'discovery' ? discovery : numeric)
+      .map((r) => r.item)
+  }
+
+  function assign(tracks, subtitles, mode = 'smart', locked = {}) {
+    const result = new Map(),
+      used = new Set()
+    for (const { path } of tracks) {
+      if (Object.prototype.hasOwnProperty.call(locked, path) && typeof locked[path] === 'string') {
+        result.set(path, locked[path])
+        if (locked[path]) used.add(locked[path])
+      }
+    }
+    const pending = (t) => !result.has(t.item.path)
+    const available = (s) => !used.has(s.item.path)
+    const left = tracks.map(describe).filter(pending)
+    const right = subtitles.map(describe).filter(available)
+    function bind(t, s) {
+      result.set(t.item.path, s.item.path)
+      used.add(s.item.path)
+    }
+
+    // Each pass indexes the remaining candidates once, even for a large set of duplicate IDs.
+    function match(field, local, tagged = false) {
+      const buckets = new Map()
+      const key = (row, value) => (local ? row.dir + value : value)
+      for (const s of right) {
+        const value = tagged ? s.base : s[field]
+        if (!value || !available(s)) continue
+        const k = key(s, value)
+        if (!buckets.has(k)) buckets.set(k, { items: [], next: 0 })
+        buckets.get(k).items.push(s)
+      }
+      for (const t of left) {
+        if (!pending(t) || !t[field]) continue
+        const bucket = buckets.get(key(t, t[field]))
+        if (!bucket || (tagged && bucket.items.length !== 1)) continue
+        while (bucket.next < bucket.items.length) {
+          const s = bucket.items[bucket.next++]
+          if (available(s)) {
+            bind(t, s)
+            break
+          }
+        }
+      }
+    }
+
+    function pair(compare, numberedOnly = false) {
+      const targets = right.filter((s) => available(s) && (!numberedOnly || s.number)).sort(compare)
+      let i = 0
+      for (const t of left.filter(pending).sort(compare)) {
+        if (numberedOnly && !t.number) continue
+        while (i < targets.length && !available(targets[i])) i++
+        if (i === targets.length) break
+        bind(t, targets[i++])
+      }
+    }
+
+    if (mode === 'smart') {
+      left.sort(discovery)
+      right.sort((a, b) => a.format - b.format || discovery(a, b))
+      match('stem', true)
+      match('stem', false)
+      match('stem', true, true)
+      match('stem', false, true)
+      right.sort(discovery)
+      match('number', true)
+      match('number', false)
+      pair(numeric, true)
+    }
+    pair(mode === 'number' ? numeric : discovery)
+    return Object.fromEntries(tracks.map(({ path }) => [path, result.get(path) ?? '']))
+  }
+
+  return { sort, assign }
+})()
+
+// The current album stays live while edits are staged. Only Save commits the graph.
+const PairEditor = (() => {
+  const $ = (id) => document.getElementById(id)
+  const regular = (subs) => subs.filter((e) => !e.external)
+  const split = (path) => [
+    path.slice(path.lastIndexOf('/') + 1),
+    path.slice(0, Math.max(0, path.lastIndexOf('/'))),
+  ]
+  const fullName = (item) => (item.external ? decodeURIComponent(item.path) : item.path)
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
+  const make = (target, tag, cls, text) => {
+    const el = document.createElement(tag)
+    el.className = cls
+    if (text) el.textContent = text
+    target.append(el)
+    return el
+  }
+  const markup = `
+    <div class="pair-top">
+      <div class="pair-heading"><h2 id="pairTitle">字幕连线</h2><small id="pairAlbum"></small></div>
+      <button type="button" class="plain" id="pairCancel">取消</button>
+      <button type="button" class="primary" id="pairSave">保存</button>
+    </div>
+    <div class="pair-switch">
+      <button type="button" id="pairGraph" class="plain on">曲目与字幕</button>
+      <button type="button" id="pairImages" class="plain">图片</button>
+      <small id="pairCount"></small>
+    </div>
+    <div id="pairGraphPane">
+      <div class="pair-toolbar">
+        <select id="pairMode" aria-label="自动关联方式">
+          <option value="smart">智能匹配</option>
+          <option value="number">数字顺序</option>
+          <option value="discovery">发现顺序</option>
+        </select>
+        <button type="button" id="pairAuto" class="primary">全部重配</button>
+        <button type="button" id="pairFill">补全空缺</button>
+        <span class="pair-spacer"></span>
+        <button type="button" id="pairUndo">撤销</button>
+        <button type="button" id="pairClear" class="plain danger">全断开</button>
+      </div>
+      <small id="pairRule"></small>
+      <div class="pair-columns">
+        <label><b id="pairLeft"></b><input id="pairFindTrack" type="search" aria-label="筛选曲目" placeholder="筛选曲目"></label>
+        <label><b id="pairRight"></b><input id="pairFindSub" type="search" aria-label="筛选字幕" placeholder="筛选字幕"></label>
+      </div>
+      <div id="pairCanvas">
+        <div id="pairTracks" class="pair-lane"></div>
+        <div id="pairSubs" class="pair-lane"></div>
+        <svg aria-hidden="true" id="pairWires" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="pair-foot">
+        <div class="pair-info" role="status" id="pairInfo"></div>
+        <button type="button" id="pairUnlink" disabled>断开连线</button>
+      </div>
+    </div>
+    <div id="pairImagePane" hidden>
+      <div class="pair-toolbar">
+        <button id="pairUseAll" type="button">全部轮播</button>
+        <button id="pairDefault" type="button">默认封面</button>
+        <label>每 <input type="number" id="pairSeconds" min="1" max="86400" aria-label="每张图的秒数"> 秒</label>
+      </div>
+      <small>按点击顺序轮播，第一张是专辑封面。再次点击可取消。</small>
+      <div id="pairGallery"></div>
+    </div>`
+
+  function open({ name, tracks, subtitles, images, covers, interval, mode = 'smart', pinned = {}, save }) {
+    if ($('pairDialog')) return
+    const dlg = make(document.body, 'dialog', 'pair-dialog')
+    dlg.id = 'pairDialog'
+    dlg.setAttribute('aria-labelledby', 'pairTitle')
+    dlg.innerHTML = markup
+    const left = $('pairTracks'),
+      right = $('pairSubs'),
+      canvas = $('pairCanvas'),
+      svg = $('pairWires')
+    const findT = $('pairFindTrack'),
+      findS = $('pairFindSub'),
+      modeSelect = $('pairMode')
+    const svgNS = 'http://www.w3.org/2000/svg'
+    const info = $('pairInfo')
+    const paths = new Set(subtitles.map((s) => s.path))
+    const catalog = regular(subtitles)
+    const defaultHint = '拖动圆点或依次点两边。已占用的字幕会互换。'
+    let links = PairMatch.assign(tracks, catalog, mode, pinned),
+      locks = { ...pinned },
+      chosen = [...covers]
+    let history = [],
+      selected = null,
+      drag = null,
+      frame = 0,
+      scrollFrame = 0,
+      ignoreClick = false
+    let currentMode = mode,
+      rowData = [],
+      rowButtons = [],
+      linkedTo,
+      activeLink
+    const positions = [new Map(), new Map()]
+    const urls = [],
+      rules = {
+        smart: '先匹配同名和相同编号，剩余按数字、发现顺序补齐。',
+        number: '两边按文件名中的数字从小到大逐项配对，000、01、10 即 0、1、10。',
+        discovery: '按扫描或选择时收到文件的先后顺序逐项配对。',
+      }
+    $('pairAlbum').textContent = name
+    $('pairImages').textContent = '图片 ' + images.length
+    $('pairSeconds').value = interval || 6
+    modeSelect.value = mode
+    function snapshot() {
+      history.push({ links: { ...links }, locks: { ...locks }, mode: currentMode })
+      if (history.length > 40) history.shift()
+    }
+    function refresh() {
+      linkedTo = new Map()
+      for (const t of tracks)
+        if (paths.has(links[t.path])) {
+          const path = links[t.path]
+          if (!linkedTo.has(path)) linkedTo.set(path, [])
+          linkedTo.get(path).push(t.path)
+        }
+      const count = tracks.filter((t) => paths.has(links[t.path])).length
+      $('pairCount').textContent = '已配 ' + count + ' / ' + tracks.length
+      $('pairUndo').disabled = !history.length
+      $('pairClear').disabled = !count
+      $('pairFill').disabled = count === tracks.length || linkedTo.size >= subtitles.length
+      $('pairAuto').disabled = !catalog.length
+      const s = selected
+      activeLink = s && (s.side === 0 ? s.path : linkedTo.get(s.path)?.[0])
+      $('pairUnlink').disabled = !activeLink || !links[activeLink]
+      for (const [side, buttons] of rowButtons.entries()) {
+        for (const [path, row] of buttons) {
+          const mate = side ? linkedTo.get(path)?.[0] : links[path]
+          const linked = side ? !!mate : paths.has(mate)
+          const highlight =
+            s &&
+            (s.side === side ? s.path === path : side ? links[s.path] === path : links[path] === s.path)
+          row.classList.toggle('pair-linked', linked)
+          row.classList.toggle('pair-selected', !!highlight)
+          row.setAttribute('aria-pressed', String(!!highlight))
+          const item = rowData[side][+row.dataset.index]
+          const folder = split(fullName(item))[1]
+          const status = !linked
+            ? side
+              ? '未使用'
+              : mate
+                ? '文件缺失'
+                : '未关联'
+            : has(locks, side ? mate : path)
+              ? '手动'
+              : '自动'
+          row.querySelector('small').textContent = status + (folder ? ' · ' + folder : '')
+        }
+      }
+      schedule()
+    }
+    function select(endpoint) {
+      selected = endpoint
+      refresh()
+      if (!endpoint) {
+        info.textContent = defaultHint
+        return
+      }
+      const item = endpoint.side === 0 ? endpoint.path : activeLink
+      const connected = item && links[item]
+      info.textContent = connected
+        ? item + '  →  ' + (connected.startsWith('file:') ? decodeURIComponent(connected) : connected)
+        : endpoint.path + ' · ' + (endpoint.side ? '请选择左边的曲目' : '请选择右边的字幕')
+    }
+    function bind(a, b) {
+      const t = a.side === 0 ? a.path : b.path,
+        s = a.side === 1 ? a.path : b.path
+      const old = links[t]
+      let swapped = false
+      if (old !== s) {
+        snapshot()
+        for (const other of linkedTo.get(s) || []) {
+          if (other === t) continue
+          const newLink = !swapped && paths.has(old) ? old : ''
+          links[other] = locks[other] = newLink
+          swapped = true
+        }
+        links[t] = locks[t] = s
+      }
+      select({ side: 0, path: t })
+      if (swapped) info.textContent = (paths.has(old) ? '已交换 · ' : '已改连 · ') + info.textContent
+    }
+    function tap(end) {
+      if (selected && selected.side !== end.side) bind(selected, end)
+      else if (selected?.side === end.side && selected.path === end.path) select(null)
+      else {
+        select(end)
+        const opposite = end.side === 0 ? links[end.path] : activeLink
+        const mate = rowButtons[1 - end.side].get(opposite)
+        if (mate && !mate.hidden) mate.scrollIntoView({ block: 'nearest' })
+      }
+    }
+    function fillLane(lane, side, items) {
+      lane.replaceChildren()
+      const buttons = new Map(),
+        frag = document.createDocumentFragment()
+      items.forEach((item, i) => {
+        const path = item.path
+        const row = make(frag, 'button', side ? 'pair-sub' : 'pair-track')
+        row.type = 'button'
+        row.dataset.index = i
+        row.dataset.side = side
+        row.title = fullName(item)
+        const text = make(row, 'span', 'pair-name')
+        const [base] = split(fullName(item))
+        make(text, 'b', '', base)
+        make(text, 'small', '')
+        const port = make(row, 'span', 'pair-dot')
+        port.setAttribute('aria-hidden', 'true')
+        row.onclick = (e) => {
+          if (!ignoreClick || e.detail === 0) tap({ side, path })
+        }
+        row.onpointerdown = (e) => begin(e, { side, path }, port)
+        buttons.set(path, row)
+      })
+      if (!items.length)
+        make(frag, 'p', 'pair-empty', side ? '没有字幕。请先把字幕加入专辑。' : '目录中没有音频。')
+      lane.append(frag)
+      return buttons
+    }
+    function render() {
+      rowData = [PairMatch.sort(tracks, modeSelect.value), PairMatch.sort(subtitles, modeSelect.value)]
+      rowButtons = [fillLane(left, 0, rowData[0]), fillLane(right, 1, rowData[1])]
+      $('pairRule').textContent = rules[modeSelect.value] + ' 重配不改变播放顺序。'
+      filter()
+      select(null)
+    }
+    function filter() {
+      for (const side of [0, 1]) {
+        const term = (side ? findS : findT).value.trim().toLowerCase()
+        let count = 0
+        positions[side].clear()
+        for (const [path, row] of rowButtons[side]) {
+          row.hidden = !!term && !path.toLowerCase().includes(term)
+          if (!row.hidden) positions[side].set(path, count++)
+        }
+        $(side ? 'pairRight' : 'pairLeft').textContent = (side ? '字幕 ' : '曲目 ') + count
+      }
+      schedule()
+    }
+    function wire(a, b, cls) {
+      const line = document.createElementNS(svgNS, 'path')
+      const dx = (b.x - a.x) * 0.48
+      line.setAttribute(
+        'd',
+        'M ' +
+          a.x +
+          ' ' +
+          a.y +
+          ' C ' +
+          (a.x + dx) +
+          ' ' +
+          a.y +
+          ' ' +
+          (b.x - dx) +
+          ' ' +
+          b.y +
+          ' ' +
+          b.x +
+          ' ' +
+          b.y,
+      )
+      line.setAttribute('class', cls)
+      svg.append(line)
+    }
+    function draw() {
+      frame = 0
+      if (!dlg.open || !canvas.clientHeight) return
+      svg.replaceChildren()
+      const bounds = canvas.getBoundingClientRect(),
+        height = bounds.height
+      const point = (port) => {
+        const box = port.getBoundingClientRect()
+        return { x: box.left + box.width / 2 - bounds.left, y: box.top + box.height / 2 - bounds.top }
+      }
+      // Fixed-height rows need only two DOM measurements per lane, even for very long albums.
+      function lanePoint(side) {
+        const names = positions[side].keys()
+        const first = names.next().value
+        if (!first) return () => null
+        const origin = point(rowButtons[side].get(first).lastElementChild)
+        const next = names.next().value
+        const pitch = next ? point(rowButtons[side].get(next).lastElementChild).y - origin.y : 0
+        return (path) => ({ x: origin.x, y: origin.y + positions[side].get(path) * pitch })
+      }
+      const from = lanePoint(0),
+        to = lanePoint(1)
+      let top
+      for (const path of positions[0].keys()) {
+        if (!positions[1].has(links[path])) continue
+        const a = from(path),
+          b = to(links[path])
+        if ((a.y < 0 || a.y > height) && (b.y < 0 || b.y > height)) continue
+        const off = a.y < 0 || a.y > height || b.y < 0 || b.y > height
+        if (selected && (selected.side ? links[path] === selected.path : path === selected.path))
+          top = [a, b]
+        else wire(a, b, off ? 'pair-dim' : '')
+      }
+      if (top) wire(...top, 'pair-strong')
+      if (drag?.moved)
+        wire(point(drag.port), { x: drag.x - bounds.left, y: drag.y - bounds.top }, 'pair-live')
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+    left.onscroll = right.onscroll = schedule
+    const observer = new ResizeObserver(schedule)
+    observer.observe(canvas)
+    findT.oninput = findS.oninput = filter
+    function targetAt(x, y) {
+      const hit = document.elementFromPoint(x, y)?.closest('[data-side]')
+      return hit && canvas.contains(hit) && +hit.dataset.side !== drag.end.side ? hit : null
+    }
+    function scrollDuringDrag() {
+      if (!drag?.moved) return
+      const lane = drag.end.side ? left : right
+      const rect = lane.getBoundingClientRect()
+      const dist = drag.y - rect.top < 32 ? -10 : rect.bottom - drag.y < 32 ? 10 : 0
+      if (dist && drag.y > rect.top - 30 && drag.y < rect.bottom + 30) lane.scrollTop += dist
+      const hit = targetAt(drag.x, drag.y)
+      if (hit !== drag.hit) {
+        drag.hit?.classList.remove('pair-target')
+        hit?.classList.add('pair-target')
+        drag.hit = hit
+      }
+      scrollFrame = requestAnimationFrame(scrollDuringDrag)
+    }
+    function begin(e, end, port) {
+      if (drag || e.button !== 0 || (!port.contains(e.target) && e.pointerType !== 'mouse')) return
+      ignoreClick = false
+      const row = e.currentTarget
+      drag = { end, port, id: e.pointerId, startX: e.clientX, startY: e.clientY }
+      row.setPointerCapture(e.pointerId)
+      row.onpointermove = (ev) => {
+        if (drag?.id !== ev.pointerId) return
+        drag.x = ev.clientX
+        drag.y = ev.clientY
+        if (!drag.moved && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 5) {
+          drag.moved = true
+          canvas.classList.add('pair-drag')
+          scrollDuringDrag()
+        }
+        if (drag.moved) schedule()
+      }
+      row.onpointerup =
+        row.onpointercancel =
+        row.onlostpointercapture =
+          (ev) => {
+            if (drag?.id !== ev.pointerId) return
+            const hit = ev.type === 'pointerup' && drag.moved && targetAt(ev.clientX, ev.clientY)
+            drag.hit?.classList.remove('pair-target')
+            ignoreClick = !!drag.moved
+            if (ignoreClick)
+              setTimeout(() => {
+                ignoreClick = false
+              }, 350)
+            drag = null
+            cancelAnimationFrame(scrollFrame)
+            canvas.classList.remove('pair-drag')
+            if (hit) {
+              const side = +hit.dataset.side
+              bind(end, { side, path: rowData[side][+hit.dataset.index].path })
+            }
+            schedule()
+          }
+    }
+    function rematch(fill) {
+      snapshot()
+      currentMode = modeSelect.value
+      const retained = fill ? Object.fromEntries(Object.entries(links).filter(([, s]) => paths.has(s))) : {}
+      locks = fill ? { ...retained } : {}
+      links = PairMatch.assign(tracks, catalog, currentMode, retained)
+      select(null)
+      info.textContent =
+        (fill ? '已补全空缺' : '已按「' + modeSelect.selectedOptions[0].text + '」重新连线') +
+        '，保存后生效。'
+    }
+    modeSelect.onchange = () => {
+      left.scrollTop = right.scrollTop = 0
+      render()
+      info.textContent = '已调整显示顺序。点「全部重配」来更新连线。'
+    }
+    $('pairAuto').onclick = () => rematch(false)
+    $('pairFill').onclick = () => rematch(true)
+    $('pairClear').onclick = () => {
+      snapshot()
+      links = Object.fromEntries(tracks.map((t) => [t.path, '']))
+      locks = { ...links }
+      select(null)
+      info.textContent = '全部连线已断开，可撤销。'
+    }
+    $('pairUndo').onclick = () => {
+      const back = history.pop()
+      if (!back) return
+      links = back.links
+      locks = back.locks
+      modeSelect.value = currentMode = back.mode
+      render()
+    }
+    $('pairUnlink').onclick = () => {
+      if (!activeLink) return
+      snapshot()
+      const t = activeLink
+      links[t] = locks[t] = ''
+      select({ side: 0, path: t })
+    }
+    function showTab(pics) {
+      $('pairImagePane').hidden = !pics
+      $('pairGraphPane').hidden = pics
+      $('pairGraph').classList.toggle('on', !pics)
+      $('pairImages').classList.toggle('on', pics)
+      if (pics) gallery()
+      else schedule()
+    }
+    function gallery() {
+      const container = $('pairGallery')
+      if (!container.childElementCount) {
+        if (!images.length) make(container, 'p', 'pair-empty', '还没有图片')
+        for (const img of images) {
+          const item = make(container, 'button', 'pair-photo')
+          item.title = img.path
+          const preview = make(item, 'img', '')
+          preview.alt = ''
+          preview.loading = 'lazy'
+          if (img.file.url) preview.src = img.file.url
+          else {
+            const url = URL.createObjectURL(img.file)
+            urls.push(url)
+            preview.src = url
+          }
+          make(item, 'small', '', split(img.path)[0])
+          make(item, 'span', '')
+          item.onclick = () => {
+            if (chosen.includes(img.path)) chosen = chosen.filter((p) => p !== img.path)
+            else chosen.push(img.path)
+            gallery()
+          }
+        }
+      }
+      images.forEach((image, i) => {
+        const btn = container.children[i],
+          pos = chosen.indexOf(image.path)
+        btn.setAttribute('aria-pressed', String(pos >= 0))
+        btn.lastElementChild.textContent = pos === 0 ? '封面' : pos > 0 ? String(pos + 1) : ''
+      })
+    }
+    $('pairUseAll').onclick = () => {
+      chosen = images.map((e) => e.path)
+      gallery()
+    }
+    $('pairDefault').onclick = () => {
+      chosen = []
+      gallery()
+    }
+    $('pairGraph').onclick = () => showTab(false)
+    $('pairImages').onclick = () => showTab(true)
+    dlg.onkeydown = (e) => {
+      if (e.target.tagName === 'INPUT') return
+      if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+        $('pairUndo').click()
+        e.preventDefault()
+      }
+      if (e.key === 'Delete') $('pairUnlink').click()
+    }
+    $('pairCancel').onclick = () => dlg.close()
+    $('pairSave').onclick = async () => {
+      // Freeze any extra links that would otherwise shift when one item is unlinked.
+      const auto = PairMatch.assign(tracks, catalog, currentMode, locks)
+      for (const t of tracks) if (auto[t.path] !== links[t.path]) locks[t.path] = links[t.path]
+      const seconds = Math.max(1, Math.min(86400, +$('pairSeconds').value || 6))
+      dlg.inert = true
+      try {
+        await save({ mode: currentMode, pinned: locks, links, covers: chosen, interval: seconds })
+        dlg.close()
+      } catch (err) {
+        showTab(false)
+        info.textContent = '保存失败 · ' + err.message
+      } finally {
+        dlg.inert = false
+      }
+    }
+    dlg.oncancel = (e) => {
+      if (dlg.inert) e.preventDefault()
+    }
+    dlg.onclose = () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      cancelAnimationFrame(scrollFrame)
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      dlg.remove()
+    }
+    render()
+    dlg.showModal()
+    schedule()
+  }
+  return { open }
+})()
+/* end pair scripts */
 // Paths are relative to the selected folder. Keep display spelling and compare normalized names.
 function albumPathKey(path) {
   return path.normalize('NFC').toLowerCase()
 }
 
 function albumFiles(files) {
-  const entries = Array.from(files, (file) => ({
-    file,
+  const entries = Array.from(files, (file, discovery) => ({
+    file, discovery,
     path: (file.webkitRelativePath || file.name).replace(/\\/g, '/'),
   }))
   const first = entries[0]?.path || ''
@@ -1267,36 +2382,34 @@ function albumFiles(files) {
   return media
 }
 
-function linkAlbumSubtitles(tracks, subtitles) {
-  const stem = (path) => albumPathKey(path).replace(/\.[^./]+$/, '')
-  const basename = (path) => path.slice(path.lastIndexOf('/') + 1)
-  const byPath = new Map(subtitles.map((e) => [e.path, e]))
-  const exact = new Map(),
-    loose = new Map()
-  // Prefer exact names to language suffixes. Only fall back across folders if unambiguous.
-  function register(path, entry, rank) {
-    const old = exact.get(path)
-    if (!old || rank < old.rank) exact.set(path, { entry, rank })
-    const name = basename(path)
-    if (!loose.has(name)) loose.set(name, path)
-    else if (loose.get(name) !== path) loose.set(name, null)
-  }
-  for (const e of subtitles) {
-    const rank = ['vtt', 'srt', 'lrc'].indexOf(albumPathKey(e.path).split('.').pop())
-    const path = stem(e.path)
-    register(path, e, rank)
-    const base = path.replace(/[._ -](?:[a-z]{2,3}(?:[-_][a-z]{2,4})*|中文|英文|双语)$/, '')
-    if (base !== path) register(base, e, rank + 3)
-  }
-  return tracks.map((track) => {
-    if (track.subPath === '') return { ...track, sub: null }
-    const id = stem(track.path)
-    const match = track.subPath
-      ? byPath.get(track.subPath)
-      : (exact.get(id) || exact.get(loose.get(basename(id))))?.entry
-    return { ...track, subPath: match?.path ?? null, sub: match?.file ?? null }
+function albumPins(tracks) {
+  // Older albums stored the selected subPath without indicating how it was selected.
+  return Object.fromEntries(tracks.filter(t=>t.autoLink!==true&&typeof t.subPath==='string').map(t=>[t.path,t.subPath]))
+}
+function linkAlbumSubtitles(tracks,subtitles,mode='smart',pinned=albumPins(tracks)) {
+  const paths=PairMatch.assign(tracks,subtitles,mode,pinned)
+  const byPath=new Map(subtitles.map(e=>[e.path,e.file]))
+  return tracks.map(t=>{
+    const autoLink=typeof pinned[t.path]!=='string'
+    const subPath=paths[t.path]||(autoLink?null:'')
+    return {...t,subPath,autoLink,sub:byPath.get(subPath)||null}
   })
 }
+function openPairing(data) {
+  if(!data)return
+  const inEditor=d.open
+  PairEditor.open({
+    name:data.name,tracks:data.tracks,subtitles:data.subtitles,images:data.images,
+    mode:data.pairMode||'smart',pinned:albumPins(data.tracks),covers:data.covers,interval:data.interval,
+    async save({mode,pinned,covers,interval}){
+      const tracks=linkAlbumSubtitles(data.tracks,data.subtitles,mode,pinned)
+      const next=await saveAlbum({...data,tracks,pairMode:mode,covers,interval})
+      if(inEditor&&d.open)editor(next)
+      say('已保存关联 · '+tracks.filter(t=>t.sub).length+' / '+tracks.length+' 首')
+    }
+  })
+}
+document.getElementById('pairOpen').onclick=()=>openPairing(b)
 
 function albumArtwork(images, selected) {
   const art = new Set(images.map((e) => e.path))
@@ -1321,7 +2434,11 @@ async function readAlbum(files) {
   }
   const paths = (list) => (Array.isArray(list) ? list.filter((p) => typeof p === 'string') : [])
   const excluded = new Set(paths(settings.excluded))
-  const remaining = new Map(media.tracks.filter((e) => !excluded.has(e.path)).map((e) => [e.path, e]))
+  const remaining = new Map(media.tracks.map(e=>[e.path,e]))
+  if(media.tracks.every(t=>excluded.has(t.path)))excluded.clear()
+  const pairMode=['smart','number','discovery'].includes(settings.pairMode)?settings.pairMode:'smart'
+  const allowed=new Set(['',...media.subtitles.map(s=>s.path)])
+  const pins=Object.fromEntries(media.tracks.filter(t=>allowed.has(settings.links?.[t.path])).map(t=>[t.path,settings.links[t.path]]))
   const tracks = []
   for (const path of [...paths(settings.order), ...remaining.keys()]) {
     if (!remaining.has(path)) continue
@@ -1330,7 +2447,7 @@ async function readAlbum(files) {
   }
   return {
     name: (typeof settings.name === 'string' && settings.name.trim()) || media.folder || '本地播放列表',
-    tracks: linkAlbumSubtitles(tracks, media.subtitles),
+    pairMode, tracks: linkAlbumSubtitles(tracks, media.subtitles, pairMode, pins),
     images: media.images,
     subtitles: media.subtitles,
     excluded: [...excluded],
@@ -1342,6 +2459,9 @@ async function readAlbum(files) {
 // Appending media keeps the current album's manifest, order, labels and explicit bindings.
 async function mergeAlbum(album, files, replace = false) {
   const incoming = albumFiles(files)
+  let base=0
+  for(const e of allFiles(album))base=Math.max(base,(e.discovery??0)+1)
+  for(const e of allFiles(incoming))e.discovery+=base
   const conflicts = new Set(),
     restored = new Set()
   const data = { ...album }
@@ -1369,7 +2489,7 @@ async function mergeAlbum(album, files, replace = false) {
   }
   data.excluded = album.excluded.filter((path) => !restored.has(albumPathKey(path)))
   data.covers = albumArtwork(data.images, album.images.length ? album.covers : undefined)
-  const tracks = linkAlbumSubtitles(data.tracks, data.subtitles)
+  const tracks = linkAlbumSubtitles(data.tracks, data.subtitles,data.pairMode)
   const linked = tracks.filter((t, i) => t.sub && !data.tracks[i].sub).length
   data.tracks = tracks
   return { data, added, linked, conflicts: [...conflicts] }
@@ -1796,7 +2916,8 @@ async function loadAlbum(id) {
       })
   })
   if (allFiles(data).some((e) => !e.file)) throw Error('专辑文件丢失，请检查设备空间并重新导入。')
-  data.tracks = linkAlbumSubtitles(data.tracks, data.subtitles)
+  for (const type of groups)data[type].forEach((e,i)=>e.discovery??=i)
+  data.tracks = linkAlbumSubtitles(data.tracks, data.subtitles,data.pairMode)
   return data
 }
 async function commit(data, { legacy = false, activate = false } = {}) {
@@ -1808,6 +2929,7 @@ async function commit(data, { legacy = false, activate = false } = {}) {
     id,
     name: data.name,
     updated: data.updated || Date.now(),
+    pairMode: data.pairMode||"smart",
     excluded: data.excluded,
     covers: data.covers,
     interval: data.interval,
@@ -1817,7 +2939,7 @@ async function commit(data, { legacy = false, activate = false } = {}) {
     m[type] = data[type].map((e) => {
       if (!e.uid) e.uid = uuid()
       if (!old.delete(e.uid)) writes.push(e)
-      return { uid: e.uid, path: e.path, size: e.file.size, title: e.title, subPath: e.subPath }
+      return { uid: e.uid, path: e.path, size: e.file.size, title: e.title, subPath: e.subPath, autoLink:e.autoLink, discovery:e.discovery }
     })
   }
   const cover = data.images.find((x) => x.path === data.covers[0])
@@ -2080,6 +3202,7 @@ function exportList(data) {
         {
           name: data.name,
           order: visible(data).map((t) => t.path),
+          pairMode:data.pairMode, links:albumPins(data.tracks),
           excluded: data.excluded,
           covers: data.covers,
           interval: data.interval,
@@ -2125,6 +3248,7 @@ function statusOf(data, type, e) {
 function editor(data, tab = 'tracks') {
   sheet('编辑专辑', '更改仅保存在听屿。点击文件可编辑或替换，移出列表的曲目可在这里恢复。')
   clearPreviews()
+  button(actions,'字幕连线',()=>openPairing(data),'link','captions')
   appendButtons(actions, data)
   if (data.temp) button(actions, '重试保存', () => change(data, {}, editor))
   const nameBox = node(rows, 'div', '', 'bar')
@@ -2179,17 +3303,17 @@ function detail(data, type, e) {
     select.add(new Option('自动匹配', 'auto'))
     select.add(new Option('不使用字幕', ''))
     for (const s of data.subtitles) select.add(new Option(s.path, s.path))
-    select.value = e.subPath ?? 'auto'
+    select.value = e.autoLink ? 'auto' : e.subPath ?? 'auto'
     button(
       form,
       '保存更改',
       () => {
         const tracks = data.tracks.map((t) =>
           t === e
-            ? { ...e, title: name.value.trim(), subPath: select.value === 'auto' ? null : select.value }
+            ? { ...e, title: name.value.trim(), autoLink:select.value==='auto',subPath: select.value === 'auto' ? null : select.value }
             : t,
         )
-        change(data, { tracks: linkAlbumSubtitles(tracks, data.subtitles) }, editor)
+        change(data, { tracks: linkAlbumSubtitles(tracks, data.subtitles,data.pairMode) }, editor)
       },
       'primary',
     )
@@ -2241,7 +3365,7 @@ function detail(data, type, e) {
             () => {
               const file = new File([input.value], e.file.name, { type: e.file.type || 'text/plain' })
               const subtitles = data.subtitles.map((s) => (s === e ? { ...s, file, uid: null } : s))
-              change(data, { subtitles, tracks: linkAlbumSubtitles(data.tracks, subtitles) }, (n) =>
+              change(data, { subtitles, tracks: linkAlbumSubtitles(data.tracks, subtitles,data.pairMode) }, (n) =>
                 editor(n, type),
               )
             },
@@ -2270,7 +3394,7 @@ function detail(data, type, e) {
             () =>
               change(
                 data,
-                { tracks: data.tracks.map((x) => (x === t ? { ...t, sub: e.file, subPath: e.path } : x)) },
+                { tracks: data.tracks.map((x) => (x === t ? { ...t, sub: e.file, subPath: e.path,autoLink:false } : x)) },
                 (n) => editor(n, type),
               ),
             'plain item',
@@ -2301,7 +3425,7 @@ function detail(data, type, e) {
         if (type === 'images') next.covers = data.covers.map(renamed)
         if (type === 'subtitles')
           next.tracks = next.tracks.map((t) => ({ ...t, subPath: renamed(t.subPath) }))
-        next.tracks = linkAlbumSubtitles(next.tracks, next.subtitles)
+        next.tracks = linkAlbumSubtitles(next.tracks, next.subtitles,next.pairMode)
         editor(await saveAlbum(next), type)
       })
       input.click()
@@ -2448,7 +3572,7 @@ function removeFiles(data, items, then) {
     )
   const covers = data.covers.filter((path) => images.some((e) => e.path === path))
   const excluded = data.excluded.filter((path) => tracks.some((e) => e.path === path))
-  change(data, { tracks, subtitles, images, covers, excluded }, (next) => {
+  change(data, { tracks:linkAlbumSubtitles(tracks,subtitles,data.pairMode), subtitles, images, covers, excluded }, (next) => {
     then(next)
     say('已移除 ' + amount + ' 的媒体副本')
   })
@@ -2587,8 +3711,8 @@ $('persist').onclick = async () => {
 }
 
 // The UI can stay open while a newer offline bundle takes control.
-const build = '5b39ddd9e286'
-const release = '3.1'
+const build = 'e49c332b0982'
+const release = '3.2'
 const sw = navigator.serviceWorker
 let registration,
   checking = false,
